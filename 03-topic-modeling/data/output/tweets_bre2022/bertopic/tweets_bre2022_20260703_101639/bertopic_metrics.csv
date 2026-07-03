@@ -1,0 +1,2 @@
+model,topic_type,granularity,corpus,n_topics,outlier_rate,coverage,exclusivity,exclusivity_simple,exclusivity_ctfidf,topic_diversity_dieng,coherence_cv,semantic_coherence,frex
+bertopic,semantic,unit,tweets_bre2022,24,0.1647940074906367,0.8352059925093633,0.7777396410250862,0.9127105666156202,0.7777396410250862,0.9291666666666667,0.5700065357590635,0.6559246087283419,0.9858493053451194

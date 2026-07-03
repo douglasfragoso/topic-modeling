@@ -95,10 +95,15 @@ corpora:
         cluster_selection_method: leaf # ← eom (folha); leaf domina estruturalmente p/ tweets (oposto do folha)
       # reduce_topics_nr NAO sobrescrito: nr=25 (valor compartilhado) já é o
       # melhor equilíbrio C_v/Diversity também p/ tweets (mesmo critério do folha).
-      # reduce_outliers (strategy/threshold) NAO recalibrado ainda: os sweeps
-      # outlier_strategies/outlier_threshold desta rodada rodaram sobre a
-      # estrutura ANTIGA (nn=10/mcs=8/eom, default compartilhado) — herda
-      # c-tf-idf/0.15 do folha até rodar um novo threshold sweep sob nn=15/mcs=30/leaf.
+      # reduce_outliers RECALIBRADO 2026-07-03 sob nn=15/mcs=30/leaf (run
+      # tweets_bre2022_20260703_094835; sweep_outlier_strategies.csv +
+      # sweep_outlier_threshold.csv): c-tf-idf confirma-se melhor estrategia
+      # (C_v 0.492 vs 0.42-0.46 das demais, threshold=0). threshold=0.05 tem
+      # composite 0.832 (vs 0.724 do 0.15 herdado da folha) — cobertura
+      # 62.4% -> 83.5% (outlier_post 37.6% -> 16.5%) com C_v/Diversity/Exclus
+      # praticamente inalterados (delta < 0.02). Ver PIPELINE_TWEETS_BERTOPIC.md §13.
+      reduce_outliers:
+        threshold: 0.05   # ← 0.15 (folha); composite vencedor sob a estrutura nn=15/mcs=30/leaf
 
 default_corpus: tweets_bre2022
 seed: 42
@@ -181,17 +186,18 @@ evaluation:
   robustness_top_n_sweep: [10, 15, 20, 25, 30, 50, 100]
   # Sweep de estrategias/threshold de reduce_outliers (_helpers.sweep_outlier_strategies/
   # sweep_outlier_threshold). Custoso (refit completo x estrategia x seed) — off por padrao.
-  run_outlier_sweep: false   # tweets_bre2022: concluído 2026-07-01 (run tweets_bre2022_20260630_234301,
-                              # sob estrutura ANTIGA nn=10/mcs=8/eom) — c-tf-idf venceu; ver PIPELINE_TWEETS_BERTOPIC.md §13.1.
-                              # Recalibrar sob nn=15/mcs=30/leaf (bertopic_overrides) antes de confiar no threshold.
+  run_outlier_sweep: false   # tweets_bre2022: RECALIBRADO 2026-07-03 sob nn=15/mcs=30/leaf (run
+                              # tweets_bre2022_20260703_094835) — c-tf-idf confirmado como melhor estratégia
+                              # também na estrutura nova. Ver PIPELINE_TWEETS_BERTOPIC.md §13.
   outlier_sweep_seeds: [42]  # 1 seed suficiente para comparar estratégias
   outlier_sweep_strategies: ["off", "c-tf-idf", "embeddings", "probabilities", "distributions"]
   # Sweep de threshold por estrategia (sweep_outlier_threshold): responde se
   # reducao parcial (threshold > 0) bate reducao total (0.0) ou off.
   # c-tf-idf/probabilities/distributions: scores em [0,1]; 0.0 = realoca tudo.
   # embeddings: similaridade coseno tipicamente alta — faixa 0.50-0.90.
-  run_threshold_sweep: false # tweets_bre2022: concluído 2026-07-01 (mesmo run, estrutura ANTIGA) — threshold=0.15
-                              # mantido (ganho de 0.20 é marginal); ver PIPELINE_TWEETS_BERTOPIC.md §13.2
+  run_threshold_sweep: false # tweets_bre2022: RECALIBRADO 2026-07-03 sob nn=15/mcs=30/leaf — threshold=0.05
+                              # venceu por composite (0.832 vs 0.724 do 0.15 herdado); cobertura 62.4%->83.5%
+                              # com C_v/Diversity/Exclus quase inalterados. Aplicado em bertopic_overrides.
   threshold_sweep_seeds: [42]
   threshold_sweep_grids:
     c-tf-idf:      [0.0, 0.05, 0.10, 0.15, 0.20, 0.30]
