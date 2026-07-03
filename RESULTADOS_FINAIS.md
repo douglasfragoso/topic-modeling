@@ -48,7 +48,7 @@ Convenções: seed global 42, UTF-8, `post_id` preservado end-to-end, saídas em
 ```
 docs → qwen3-embedding:8b (4096d, Ollama) → UMAP (5d, cosine, min_dist=0)
      → HDBSCAN → c-TF-IDF + MMR (diversity=0.2)
-     → reduce_outliers → update_topics → reduce_topics(25) → update_topics   [ordem obrigatória B18]
+     → reduce_outliers → update_topics → reduce_topics(25) → update_topics   [4 etapas — ordem obrigatória]
      → macro-temas (Ward sobre embeddings de tópico, macro_k=10)
      → nomeação LLM
 ```

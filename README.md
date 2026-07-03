@@ -203,7 +203,7 @@ Quatro estágios: (i) **Verificação de Cache** — procura `.npy` pré-existen
 
 ### 0.3 Modelagem de Tópicos — BERTopic (`03-topic-modeling/`)
 
-Cinco estágios: (i) **Carregamento** do corpus (`load_corpus()`) e dos embeddings mais recentes do 01/02; (ii) **Redução Dimensional** — UMAP projeta 4096d → 5d com métrica *cosine*; (iii) **Clusterização por Densidade** — HDBSCAN identifica agrupamentos sem K pré-fixado, marcando docs esparsos como *outliers* (`-1`); (iv) **Representação** — c-TF-IDF calcula a relevância distintiva de cada *token* por cluster e o MMR diversifica as keywords; (v) **Pós-processamento B18** na ordem obrigatória `reduce_outliers → update_topics → reduce_topics → update_topics`, seguido de macro-temas (Ward) e nomeação LLM.
+Cinco estágios: (i) **Carregamento** do corpus (`load_corpus()`) e dos embeddings mais recentes do 01/02; (ii) **Redução Dimensional** — UMAP projeta 4096d → 5d com métrica *cosine*; (iii) **Clusterização por Densidade** — HDBSCAN identifica agrupamentos sem K pré-fixado, marcando docs esparsos como *outliers* (`-1`); (iv) **Representação** — c-TF-IDF calcula a relevância distintiva de cada *token* por cluster e o MMR diversifica as keywords; (v) **Pós-processamento em 4 etapas** na ordem obrigatória `reduce_outliers → update_topics → reduce_topics → update_topics`, seguido de macro-temas (Ward) e nomeação LLM.
 
 A configuração estrutural é **calibrada por corpus** (via `bertopic_overrides` no `params.yaml`):
 
@@ -237,7 +237,7 @@ flowchart TD
     EMB["**02-embeddings**\nqwen3-embedding:8b · 4096d · L2-norm · cache .npy"]
     TM["**03-topic-modeling**"]
 
-    BERT["**BERTopic**\nUMAP 5D → HDBSCAN\n→ c-TF-IDF + MMR → B18"]
+    BERT["**BERTopic**\nUMAP 5D → HDBSCAN\n→ c-TF-IDF + MMR\n→ pós-processamento 4 etapas"]
     LDA["**LDA**\nspaCy lemma → BoW\n→ grid search K (C_v)"]
 
     OUT["*_results.csv + métricas + visualizações"]
@@ -428,7 +428,7 @@ Descobrir tópicos latentes usando dois algoritmos complementares — **BERTopic
 2. **Redução dimensional**: UMAP 4096d → 5d (cosine, `min_dist=0.0`).
 3. **Clustering**: HDBSCAN — outliers recebem rótulo `-1`.
 4. **Representação**: c-TF-IDF por cluster + MMR (`diversity=0.2`).
-5. **Pós-processamento B18** (ordem obrigatória): `reduce_outliers → update_topics → reduce_topics → update_topics`.
+5. **Pós-processamento em 4 etapas** (ordem obrigatória): `reduce_outliers → update_topics → reduce_topics → update_topics`.
 6. **Macro-temas**: clustering hierárquico Ward sobre os embeddings dos tópicos (`macro_k=10`).
 7. **Nomeação LLM** dos tópicos finais.
 
@@ -604,7 +604,7 @@ Schema padrão dos `*_results.csv`:
 | **Seed** | `42` em todos os RNGs (numpy, gensim, UMAP, langdetect) |
 | **Chave de cruzamento** | `post_id` preservada *end-to-end* entre módulos |
 | **Dimensão de embedding** | 4096d nativo do `qwen3-embedding:8b` (sem Matryoshka truncation) |
-| **Ordem pós-processamento BERTopic** | `reduce_outliers → update_topics → reduce_topics → update_topics` (B18 — obrigatória) |
+| **Ordem pós-processamento BERTopic** | `reduce_outliers → update_topics → reduce_topics → update_topics` (4 etapas — ordem obrigatória) |
 | **Modelo de nomeação LLM** | lido de `params.yaml > llm.model` (sem hardcode nos notebooks) |
 | **Saídas** | subdiretório carimbado `data/output/<corpus>/<modelo>/<corpus>_<data>_<hora>/` — não sobrescreve runs |
 | **Dados brutos** | Nunca modifique arquivos em `data/raw/` — imutáveis por convenção |

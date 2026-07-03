@@ -1503,8 +1503,9 @@ def _bertopic_postprocess(
     reduce_nr: int | None = None,
 ) -> tuple[float, float, int]:
     """Apply reduce_outliers(strategy, threshold) + conditional reduce_topics,
-    in the canonical B18 order (reduce_outliers -> update_topics ->
-    reduce_topics -> update_topics). ``strategy="off"`` skips step 1 entirely.
+    in the canonical 4-step post-processing order (reduce_outliers ->
+    update_topics -> reduce_topics -> update_topics). ``strategy="off"``
+    skips step 1 entirely.
 
     Returns (outlier_pre, outlier_post, n_raw_topics).
     """
@@ -1628,9 +1629,9 @@ def sweep_outlier_strategies(
     tokenized, dictionary : gensim inputs for c_v coherence.
     seeds : seeds to fit the base model with (stability needs >= 2).
     strategies : reduce_outliers strategies to compare; ``"off"`` skips
-        reduce_outliers entirely (B18 minus step 1).
+        reduce_outliers entirely (the 4-step post-processing minus step 1).
     reduce_nr : if set and the post-RO topic count exceeds it, applies
-        ``reduce_topics(nr_topics=reduce_nr)`` — B18 step 3.
+        ``reduce_topics(nr_topics=reduce_nr)`` — step 3 of the post-processing.
     top_n_metrics : keywords per topic fed to the metric functions.
 
     Returns
@@ -1794,7 +1795,7 @@ def sweep_bertopic_grid(
         Mass) tends to produce fewer, larger clusters; ``"leaf"`` tends to produce
         more, smaller clusters.
     outlier_strategy, outlier_threshold : applied identically to every grid
-        point via ``_bertopic_postprocess`` (B18 order). Should always be
+        point via ``_bertopic_postprocess`` (canonical 4-step order). Should always be
         ``"off"`` here to isolate the structural-hyperparameter effect — compare
         outlier strategies separately with ``sweep_outlier_strategies``.
 

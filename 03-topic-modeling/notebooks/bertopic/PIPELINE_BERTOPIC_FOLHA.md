@@ -16,7 +16,7 @@
 5. [UMAP — redução de dimensionalidade](#5-umap--redução-de-dimensionalidade)
 6. [HDBSCAN — clusterização densa](#6-hdbscan--clusterização-densa)
 7. [c-TF-IDF — representação vocabular dos tópicos](#7-c-tf-idf--representação-vocabular-dos-tópicos)
-8. [Pós-processamento B18 — ordem obrigatória](#8-pós-processamento-b18--ordem-obrigatória)
+8. [Pós-processamento em 4 etapas — ordem obrigatória](#8-pós-processamento-em-4-etapas--ordem-obrigatória)
 9. [reduce_outliers — estratégias e threshold](#9-reduce_outliers--estratégias-e-threshold)
 10. [reduce_topics — consolidação de granularidade](#10-reduce_topics--consolidação-de-granularidade)
 11. [Macro temas — agrupamento hierárquico](#11-macro-temas--agrupamento-hierárquico)
@@ -78,7 +78,7 @@ corpus_limpo.csv + embeddings_qwen3_4096d.npy
           ⚠ TREINA NO CORPUS COMPLETO — todos os N documentos
         │
         ▼
-[Cell 11] Pós-processamento B18 (ordem obrigatória):
+[Cell 11] Pós-processamento em 4 etapas (ordem obrigatória):
           1. reduce_outliers(c-tf-idf, threshold=0.15)
           2. update_topics(new_topics)           ← reconstrói c-TF-IDF
           3. reduce_topics(nr_topics=25)
@@ -310,7 +310,7 @@ Após o c-TF-IDF rankear os termos por relevância, o MMR aplica uma diversifica
 
 ---
 
-## 8. Pós-processamento B18 — Ordem Obrigatória
+## 8. Pós-processamento em 4 Etapas — Ordem Obrigatória
 
 ### Por que a ordem importa
 

@@ -261,7 +261,7 @@ tweets_bre2022:
 
 ## 9. Pipeline BERTopic — arquitetura e diferenças em relação ao Folha
 
-> Esta seção documenta a execução do `01_bertopic_tweets_bre2022.ipynb` no mesmo nível de profundidade do `PIPELINE_BERTOPIC_FOLHA.md`. Os **conceitos fundamentais de BERTopic** (o que é UMAP, HDBSCAN, c-TF-IDF, MMR, a ordem obrigatória B18, as métricas C_v/Diversity/Exclusividade/FREX) são **idênticos** ao Folha — não são repetidos aqui na íntegra; ver `PIPELINE_BERTOPIC_FOLHA.md` §1, §5-8, §14 para a explicação pedagógica completa. Esta seção foca no que **é específico dos tweets**: construção dos `docs`, e os resultados dos sweeps rodados para este corpus.
+> Esta seção documenta a execução do `01_bertopic_tweets_bre2022.ipynb` no mesmo nível de profundidade do `PIPELINE_BERTOPIC_FOLHA.md`. Os **conceitos fundamentais de BERTopic** (o que é UMAP, HDBSCAN, c-TF-IDF, MMR, a ordem obrigatória do pós-processamento em 4 etapas, as métricas C_v/Diversity/Exclusividade/FREX) são **idênticos** ao Folha — não são repetidos aqui na íntegra; ver `PIPELINE_BERTOPIC_FOLHA.md` §1, §5-8, §14 para a explicação pedagógica completa. Esta seção foca no que **é específico dos tweets**: construção dos `docs`, e os resultados dos sweeps rodados para este corpus.
 
 ### Arquitetura (idêntica ao Folha, mesmo `_helpers.py`)
 
@@ -284,7 +284,7 @@ corpus_limpo.csv + embeddings_qwen3_4096d.npy
           • c-TF-IDF + MMR (diversity=0.2)
         │
         ▼
-[Cell 8]  Pós-processamento B18 (idêntico ao Folha — ordem obrigatória)
+[Cell 8]  Pós-processamento em 4 etapas (idêntico ao Folha — ordem obrigatória)
         │
         ▼
 [Cell 9]  Extrair keywords (cache até top-100 por tópico)
