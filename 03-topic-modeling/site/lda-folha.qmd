@@ -1,0 +1,86 @@
+---
+title: "LDA — Folha de S. Paulo"
+subtitle: "Run de produção `folha_20260629_004450`"
+resources:
+  - "../data/output/folha/lda/folha_20260629_004450/lda_tsne_theta_interactive.html"
+---
+
+## Configuração calibrada
+
+| Parâmetro | Valor |
+|---|---|
+| K (grid search por C_v) | 20 (pico C_v do grid: 0.552; plateau K=20–30) |
+| alpha / eta (grid α×η) | symmetric / 0.01 |
+| Vocabulário final | 17.303 palavras |
+| Passes (treino final) | 20 |
+
+O grid de K é a alavanca dominante (range de C_v de 0.182 entre K=3 e K=20), enquanto o grid
+α×η é refinamento marginal (range de 0.013) — por isso o protocolo investe custo computacional no
+grid de K (`passes=20`) e economiza no de priors (`passes=10`). A C_v reportada abaixo é
+recomputada no modelo final (`passes=20`), não o valor do grid.
+
+## Métricas do run
+
+| Métrica | Valor |
+|---|---|
+| K tópicos | 20 |
+| C_v (modelo final) | 0.657 |
+| Topic Diversity (Dieng) | 0.770 |
+| Exclusividade (c-TF-IDF, comparável ao BERTopic) | 0.457 |
+| Outliers / Cobertura | 0% / 100% |
+| Perplexidade (treino) | 3431 |
+
+## Achados e ressalvas
+
+**Triangulação com o BERTopic:** LDA (C_v 0.657) e BERTopic (C_v 0.620, ver
+[BERTopic — Folha](bertopic-folha.qmd)) convergem em coerência e nos mesmos temas principais
+(política, covid, desmatamento, copa, economia...), fortalecendo a validade dos dois modelos. O
+plateau de C_v entre K=20 e K=30 (0.543–0.552 no grid) confirma robustez da escolha de K —
+aproximadamente 2 subtópicos por editoria original.
+
+**Trade-off outliers vs. exclusividade:** diferente do BERTopic, o LDA atribui **100% dos
+documentos** via distribuição θ suave, ao custo de exclusividade menor (0.457 vs. 0.542 do
+BERTopic).
+
+**Ressalvas** (de clustering, não de nomeação):
+
+- **T8 "Literatura e história do homem"** — tópico genuinamente misto, característica intrínseca
+  do BoW (bag-of-words não separa por coerência semântica profunda como embeddings).
+- **Tokens residuais** (`seta`, `the`) — o filtro de `stopwords_emojis` só alcança o
+  CountVectorizer do BERTopic, não o BoW do gensim usado pelo LDA.
+
+## Visualizações interativas
+
+::: {.panel-tabset}
+
+### pyLDAvis (K=20)
+
+```{=html}
+<iframe src="../data/output/folha/lda/folha_20260629_004450/lda_pyldavis_K20.html"
+        width="100%" height="800" style="border:none;"></iframe>
+```
+
+### Documentos por tópico (t-SNE)
+
+```{=html}
+<iframe data-src="../data/output/folha/lda/folha_20260629_004450/lda_tsne_theta_interactive.html"
+        width="100%" height="700" style="border:none;"></iframe>
+```
+
+:::
+
+## Figuras de apoio
+
+Clique em qualquer figura para ampliar.
+
+::: {layout-ncol=2}
+
+![Heatmap phi (palavra × tópico)](../data/output/folha/lda/folha_20260629_004450/lda_heatmap_phi.png)
+
+![Heatmap de similaridade de cosseno entre tópicos](../data/output/folha/lda/folha_20260629_004450/lda_heatmap_topicos_cosine.png)
+
+![Cruzamento tópico × editoria (ground truth externo)](../data/output/folha/lda/folha_20260629_004450/lda_topic_category.png)
+
+![Documentos por tópico (t-SNE estático)](../data/output/folha/lda/folha_20260629_004450/lda_tsne_theta_topico.png)
+
+:::

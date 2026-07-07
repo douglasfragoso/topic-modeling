@@ -1,0 +1,56 @@
+---
+title: "Modelagem de Tópicos para Português Brasileiro"
+subtitle: "BERTopic e LDA — resultados finais (PPGEC/UPE)"
+---
+
+Site de resultados do projeto de modelagem de tópicos em português brasileiro, artefato da
+dissertação de mestrado do **PPGEC/UPE**. Compara dois paradigmas — o probabilístico clássico
+(**LDA**, Blei et al. 2003) e o neural semântico (**BERTopic**, Grootendorst 2022) — em dois
+corpora PT-BR contrastantes, com protocolo de avaliação reproduzível (seed=42, saídas
+versionadas, rastreabilidade end-to-end via `post_id`).
+
+**Pergunta de pesquisa:** como garantir máxima coerência e interpretabilidade temática em textos
+curtos e longos em PT-BR, escolhendo entre BERTopic e LDA, e quais ajustes cada algoritmo exige
+por tipo de corpus?
+
+## Corpora
+
+| Corpus | Descrição | Documentos | Perfil textual |
+|---|---|---|---|
+| **Folha de S. Paulo** | Jornalístico, 2024 | 5.000 (amostra de ~166k) | Longo (~376 tokens/doc lematizado), 10 editorias como ground truth |
+| **Tweets BR Eleições 2022** | Social, Zenodo 14834749 | 8.811 (após dedup/langdetect) | Curto (mediana 19 palavras/tweet) |
+
+## Pipeline (3 módulos)
+
+```
+01-preprocessing  →  02-embeddings  →  03-topic-modeling
+```
+
+- [**Pré-processamento e caracterização dos corpora**](01-preprocessing/site/preprocessing.qmd) — limpeza, dedup, langdetect, distribuições de tamanho/idioma por corpus.
+- [**Embeddings semânticos**](02-embeddings/site/embeddings.qmd) — qwen3-embedding:8b (4096d, Ollama) e projeções UMAP.
+
+## Investigação de hiperparâmetros
+
+Como as configurações finais foram calibradas — nenhum hiperparâmetro escolhido "no olho":
+
+- [**BERTopic — sweeps em 5 camadas**](03-topic-modeling/site/investigacao-bertopic.qmd) — grid estrutural UMAP/HDBSCAN (180 + 540 combinações), granularidade, estratégias/threshold de outliers, macro-temas e robustez top-N.
+- [**LDA — grid searches em 2 estágios**](03-topic-modeling/site/investigacao-lda.qmd) — grid de K por C_v e grid α×η, por corpus.
+
+## Resultados por corpus × modelo
+
+| | BERTopic | LDA |
+|---|---|---|
+| **Folha de S. Paulo** | [Resultados →](03-topic-modeling/site/bertopic-folha.qmd) | [Resultados →](03-topic-modeling/site/lda-folha.qmd) |
+| **Tweets BR 2022** | [Resultados →](03-topic-modeling/site/bertopic-tweets.qmd) | [Resultados →](03-topic-modeling/site/lda-tweets.qmd) |
+
+## Relatório consolidado
+
+[**RESULTADOS_FINAIS.md**](RESULTADOS_FINAIS.md) — contexto e motivação, método e arquitetura,
+protocolo completo de sweeps e grid searches (5 camadas para BERTopic, 2 estágios para LDA),
+métricas dos 4 runs de produção, desafios e soluções, e limitações.
+
+::: {.callout-note}
+Nenhuma página deste site re-executa notebooks. Todos os números e visualizações vêm dos 4 runs
+de produção citados no relatório consolidado (`folha_20260628_221412`, `folha_20260629_004450`,
+`tweets_bre2022_20260703_101639`, `tweets_bre2022_20260701_214134`).
+:::

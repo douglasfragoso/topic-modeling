@@ -1,0 +1,61 @@
+/*-- scss:defaults --*/
+
+// ============================================================================
+// REPA — tema escuro (base: darkly)
+// Mesma identidade do tema claro (acento azul-petróleo, serif nos títulos),
+// com tons recalibrados para contraste confortável sobre fundo escuro.
+// ============================================================================
+
+$repa-primary:      #6fa8c9 !default; // acento — mesma família, mais claro p/ contraste
+$repa-ink:           #d7dde3 !default; // texto principal
+$repa-headings:      #eef2f5 !default; // títulos
+$repa-muted:         #9aa5b1 !default; // texto secundário / legendas
+
+$font-family-sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "Helvetica Neue", Arial, sans-serif !default;
+$font-family-serif:  Georgia, "Iowan Old Style", "Palatino Linotype",
+                     "Book Antiqua", Palatino, "Times New Roman", serif !default;
+$font-family-mono:   ui-monospace, SFMono-Regular, Menlo, Consolas,
+                     "Liberation Mono", monospace !default;
+
+$primary:                 $repa-primary;
+$link-color:              $repa-primary;
+$body-color:              $repa-ink;
+$headings-color:          $repa-headings;
+$headings-font-weight:    600;
+$font-family-sans-serif:  $font-family-sans;
+$font-family-monospace:   $font-family-mono;
+$headings-font-family:    $font-family-serif;
+$line-height-base:        1.7;
+$table-border-color:      rgba(255, 255, 255, 0.12);
+$code-color:              #9fd0ef;
+
+/*-- scss:rules --*/
+
+:root {
+  --repa-primary: #{$repa-primary};
+  --repa-primary-strong: #8fbedd;
+  --repa-ink: #{$repa-ink};
+  --repa-headings: #{$repa-headings};
+  --repa-muted: #{$repa-muted};
+  --repa-border: rgba(255, 255, 255, 0.12);
+  --repa-surface: rgba(255, 255, 255, 0.035);
+  --repa-surface-strong: rgba(255, 255, 255, 0.06);
+  --repa-code-bg: rgba(255, 255, 255, 0.08);
+  --repa-code-fg: #9fd0ef;
+  --repa-link-underline: rgba(111, 168, 201, 0.4);
+  --repa-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  // Callouts — mesma lógica do tema claro (ver custom-light.scss), tons
+  // recalibrados para leitura confortável sobre fundo escuro.
+  --repa-callout-note: #{$repa-primary};
+  --repa-callout-note-bg: rgba(111, 168, 201, 0.12);
+  --repa-callout-tip: #7fbf9a;
+  --repa-callout-tip-bg: rgba(127, 191, 154, 0.12);
+  --repa-callout-warning: #d9ab5c;
+  --repa-callout-warning-bg: rgba(217, 171, 92, 0.12);
+  --repa-callout-caution: #d18a5f;
+  --repa-callout-caution-bg: rgba(209, 138, 95, 0.12);
+  --repa-callout-important: #d17b7b;
+  --repa-callout-important-bg: rgba(209, 123, 123, 0.12);
+}

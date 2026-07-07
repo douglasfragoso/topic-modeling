@@ -1,0 +1,134 @@
+---
+title: "BERTopic — Folha de S. Paulo"
+subtitle: "Run de produção `folha_20260628_221412`"
+resources:
+  - "../data/output/folha/bertopic/folha_20260628_221412/bertopic_hierarchy.html"
+  - "../data/output/folha/bertopic/folha_20260628_221412/bertopic_barchart.html"
+  - "../data/output/folha/bertopic/folha_20260628_221412/bertopic_sankey_reduce_topics.html"
+  - "../data/output/folha/bertopic/folha_20260628_221412/bertopic_documents_interactive.html"
+---
+
+## Configuração calibrada
+
+Texto jornalístico longo favorece clusters pequenos e bem delimitados (**EOM**), o oposto da
+configuração vencedora nos tweets (ver [BERTopic — Tweets](bertopic-tweets.qmd)) — evidência de
+que a config estrutural não transfere entre tipos de texto (Camada 1 do sweep, `RESULTADOS_FINAIS.md` §4.1).
+
+| Parâmetro | Valor |
+|---|---|
+| `umap.n_neighbors` | 10 |
+| `hdbscan.min_cluster_size` | 8 |
+| `cluster_selection_method` | eom |
+| `reduce_topics_nr` | 25 (K final = 24) |
+| `reduce_outliers` | c-tf-idf, threshold = 0.15 |
+
+## Métricas do run
+
+| Métrica | Valor |
+|---|---|
+| K tópicos | 24 |
+| C_v (top-10) | 0.620 |
+| Topic Diversity (Dieng) | 0.892 |
+| Exclusividade (c-TF-IDF) | 0.542 |
+| Coerência Semântica | 0.667 |
+| Outliers / Cobertura | 21.7% / 78.3% |
+
+## Achados e ressalvas
+
+**Triangulação com o LDA:** os dois modelos convergem em coerência e temas (política, covid,
+desmatamento, copa, economia...) — o LDA da Folha atinge C_v 0.657 (ver
+[LDA — Folha](lda-folha.qmd)), consistente com o 0.620 do BERTopic. A validação externa contra as
+10 editorias originais (ground truth) mostrou **9 de 10 macro-temas coerentes**.
+
+**Trade-off outliers vs. exclusividade:** o BERTopic deixa 21.7% dos documentos sem tópico
+(id = −1) mesmo após `reduce_outliers` — o preço de tópicos mais exclusivos e diversos que o LDA
+(que atribui 100% dos documentos).
+
+**Ressalvas estruturais remanescentes** (de clustering, não de nomeação — nenhum tópico é
+tópico-lixo):
+
+- **T7 "Cidades e pandemia"** — grab-bag de assuntos de SP (leitos, metrô, energia); catch-all
+  estrutural, interpretar como cotidiano-SP.
+- **Macro 2 com 9 subtópicos** (2.272 documentos) — catch-all do agrupamento hierárquico
+  (`macro_k=10`) no regime `mcs=8/eom`.
+
+## Visualizações interativas
+
+::: {.panel-tabset}
+
+### Mapa de tópicos
+
+```{=html}
+<iframe src="../data/output/folha/bertopic/folha_20260628_221412/bertopic_topic_map.html"
+        width="100%" height="700" style="border:none;"></iframe>
+```
+
+### Hierarquia
+
+```{=html}
+<iframe data-src="../data/output/folha/bertopic/folha_20260628_221412/bertopic_hierarchy.html"
+        width="100%" height="700" style="border:none;"></iframe>
+```
+
+### Keywords por tópico
+
+```{=html}
+<iframe data-src="../data/output/folha/bertopic/folha_20260628_221412/bertopic_barchart.html"
+        width="100%" height="700" style="border:none;"></iframe>
+```
+
+### Sankey `reduce_topics`
+
+```{=html}
+<iframe data-src="../data/output/folha/bertopic/folha_20260628_221412/bertopic_sankey_reduce_topics.html"
+        width="100%" height="700" style="border:none;"></iframe>
+```
+
+### Documentos (UMAP)
+
+```{=html}
+<iframe data-src="../data/output/folha/bertopic/folha_20260628_221412/bertopic_documents_interactive.html"
+        width="100%" height="750" style="border:none;"></iframe>
+```
+
+:::
+
+## Figuras de apoio
+
+Clique em qualquer figura para ampliar.
+
+::: {.panel-tabset}
+
+### Wordclouds
+
+![Nuvens de palavras por tópico](../data/output/folha/bertopic/folha_20260628_221412/bertopic_wordclouds.png)
+
+### Keywords (grid)
+
+![Grid de keywords por tópico](../data/output/folha/bertopic/folha_20260628_221412/bertopic_keywords_grid.png)
+
+### Similaridade entre tópicos
+
+![Heatmap de similaridade de cosseno entre tópicos](../data/output/folha/bertopic/folha_20260628_221412/bertopic_heatmap_topicos_cosine.png)
+
+### Tópico × editoria
+
+![Cruzamento tópico × editoria (ground truth externo)](../data/output/folha/bertopic/folha_20260628_221412/bertopic_categoria_topico.png)
+
+### Macro-temas
+
+![Árvore de macro-temas (Ward sobre embeddings de tópico, macro_k=10)](../data/output/folha/bertopic/folha_20260628_221412/bertopic_arvore_macro.png)
+
+### Docs por tópico
+
+![Distribuição de documentos por tópico](../data/output/folha/bertopic/folha_20260628_221412/bertopic_docs_por_topico.png)
+
+### Métricas por tópico
+
+![Heatmap de métricas por tópico](../data/output/folha/bertopic/folha_20260628_221412/bertopic_heatmap_metricas.png)
+
+### UMAP estático
+
+![Documentos no espaço UMAP (versão estática)](../data/output/folha/bertopic/folha_20260628_221412/bertopic_umap_documents_static.png)
+
+:::

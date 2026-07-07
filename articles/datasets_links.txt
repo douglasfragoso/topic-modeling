@@ -1,0 +1,4 @@
+Links dos datasets usados no projeto (corpora de produção: folha, tweets_bre2022)
+
+- Folha de S. Paulo (corpus "folha") e Tweets eleições BR 2022 (corpus "tweets_bre2022"):
+  https://drive.google.com/drive/u/1/folders/1T1iU71HV7yvzW6E_JvOuIXbQgkkZgQ3p

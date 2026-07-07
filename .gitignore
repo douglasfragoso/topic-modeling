@@ -90,3 +90,10 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# Quarto
+_site/
+.quarto/
+**/*.quarto_ipynb
+
+/.quarto/

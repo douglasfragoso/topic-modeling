@@ -79,6 +79,17 @@ Investigação comparativa conduzida no PPGEC/UPE para validar empiricamente **q
 - Na Folha, LDA (C_v 0.657) e BERTopic (0.620) **convergem** — triangulação metodológica valida os temas contra as 10 editorias do jornal (ground truth).
 - LDA cobre 100% dos documentos (θ probabilístico); BERTopic entrega tópicos mais exclusivos e diversos ao custo de outliers (21.7% Folha, 16.5% tweets após recalibração do `reduce_outliers`).
 
+### Guia de decisão — quando usar cada modelo
+
+A coerência **se inverte com a classe de corpus** (mesma base top-20): texto longo → LDA (0.657) > BERTopic (0.549); texto curto → BERTopic (0.679) > LDA (0.527).
+
+| Classe de corpus | Recomendado | Por quê |
+|---|---|---|
+| **Longo, formal** (notícias) | **LDA** (BERTopic como complemento semântico) | LDA vence em coerência, cobre 100%, K por grid cacheado e é rastreável (θ por doc); BERTopic agrega exclusividade/diversidade/macro-temas |
+| **Curto, social** (tweets) | **BERTopic** (LDA como baseline rastreável) | BERTopic vence em coerência e diversidade e trata outliers como sinal; o BoW esparso limita o LDA |
+
+**Padrão de pré-processamento (o ônus vive em camadas distintas):** o **LDA** carrega o ônus na **camada de vocabulário** (lematização, `filter_extremes`, stopwords, `html.unescape`) — exige normalização pesada onde funciona e degrada onde não pode aplicá-la (lematizar tweets distorce gírias/hashtags); o **BERTopic** carrega o ônus na **camada estrutural/de clustering** (`eom`/`leaf`, `mcs`, `n_neighbors`, threshold de outliers) e é robusto ao texto quase cru. A configuração estrutural é o que não transfere entre classes de corpus. Custo: o do BERTopic não está na limpeza de texto, mas em computar embeddings 4096d + o sweep estrutural com refit.
+
 ---
 
 ## 0. Resumo dos pipelines

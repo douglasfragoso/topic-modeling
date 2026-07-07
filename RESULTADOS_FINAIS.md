@@ -140,7 +140,7 @@ Clustering hierárquico Ward sobre os **embeddings dos tópicos** (centróides p
 | **10** | **[9,3,2,2,2,2,1,1,1,1]** | escolhido — 9 macros bem individualizados + 1 catch-all |
 | 12 | [8,3,2,...] com 6 singletons | fragmentação excessiva |
 
-A validação foi **externa**: cruzamento macro × editorias originais da Folha (ground truth) — 9 de 10 macros coerentes; o catch-all ("cotidiano e política BR") foi documentado como ressalva estrutural, com `macro_k=7` como alternativa. Nos tweets, o mesmo procedimento revelou o análogo (Macro 9 com 7 subtópicos, 30% do corpus).
+A validação foi **externa**: cruzamento macro × editorias originais da Folha (ground truth) — 9 de 10 macros coerentes; o catch-all ("cotidiano e política BR") foi documentado como ressalva estrutural, com `macro_k=7` como alternativa. Nos tweets, o mesmo procedimento revelou o análogo (Macro 9 com 7 subtópicos, **39% do corpus** — 3.466/8.811 docs, conferido em `bertopic_macro_temas.csv`).
 
 #### Camada 5 — Robustez por top-N
 
@@ -239,7 +239,7 @@ O produto final da investigação — o padrão de ajustes que a pergunta de pes
 | T7 "Cidades e pandemia" — grab-bag SP (leitos, metrô, energia) | Folha BERTopic | Catch-all estrutural; interpretar como cotidiano-SP |
 | Macro 2 com 9 subtópicos (2.272 docs) | Folha BERTopic | Catch-all do agrupamento hierárquico no regime mcs=8/eom |
 | T0 pró-Bolsonaro difuso (1.089 docs, exclusividade 0.459) | Tweets BERTopic | Cluster denso central absorve discurso genérico; cresceu com a recalibração do threshold (mais outliers reatribuídos a ele) |
-| Macro 9 com 7 subtópicos (30% do corpus) | Tweets BERTopic | Mesmo fenômeno catch-all da Folha |
+| Macro 9 com 7 subtópicos (39% do corpus, 3.466/8.811 docs) | Tweets BERTopic | Mesmo fenômeno catch-all da Folha |
 | T9 e T13 ambos nomeados "Lula e Bolsonaro" | Tweets LDA | Keywords distintas (tom emocional vs. acusatório), mas rótulo genérico — revisão manual recomendada |
 | T8 "Literatura e história do homem" — grab-bag | Folha LDA | Tópico genuinamente misto (característica do BoW) |
 | Tokens residuais: `seta`, `the` (Folha LDA), `tar` (tweets LDA) | LDA | `stopwords_emojis` só alcança o CountVectorizer do BERTopic, não o BoW do gensim |
@@ -292,4 +292,83 @@ Veredito qualitativo: **todos os 24+20+24+20 tópicos finais são interpretávei
 
 ---
 
-*Documento gerado em 2026-07-03 a partir dos quatro relatórios de pipeline e dos runs de produção definitivos. O PPTX de resultados parciais (04/06/2026) foi atualizado na mesma data para refletir estes valores. Atualizado em 2026-07-03 (mesmo dia) com o resultado da recalibração de `reduce_outliers` dos tweets (run `tweets_bre2022_20260703_101639`, threshold 0.15→0.05).*
+## 8. Conclusões — Síntese e Guia de Decisão
+
+Esta seção fecha a pergunta de pesquisa com o guia operacional que o objetivo pedia, sintetizando os quatro runs de produção e o protocolo das Seções 4–6.
+
+### 8.1 Quando usar (e quando NÃO usar) cada modelo
+
+A evidência decisiva é a **inversão da coerência na mesma base (top-20)**: em texto longo, LDA (0.657) supera BERTopic (0.549); em texto curto, BERTopic (0.679) supera LDA (0.527). A relação se inverte com a classe de corpus — não é preferência de ferramenta, é propriedade do dado.
+
+| Classe de corpus | Modelo recomendado | Quando NÃO usar o outro | Evidência |
+|---|---|---|---|
+| **Texto longo, formal, léxico de editoria** (Folha) | **LDA como default**, BERTopic como complemento semântico | Não pague o custo do BERTopic só por coerência: ele não supera o LDA aqui (0.620 vs 0.657) | LDA: C_v 0.657, 100% de cobertura, K por grid cacheado (~13 min só na 1ª vez), θ rastreável por doc. BERTopic agrega exclusividade (0.542 vs 0.457), diversidade (0.892 vs 0.770) e macro-temas semânticos |
+| **Texto curto, informal, hashtags/gírias** (Tweets) | **BERTopic**, LDA só como baseline rastreável | Não confie no LDA para coerência máxima em texto curto: o BoW esparso limita (0.527) | BERTopic: C_v 0.679, diversidade 0.929 (vs 0.71), outlier como sinal (16.5%). LDA continua útil por cobrir 100% e ser auditável |
+
+Na Folha, os dois modelos **convergem** em temas e coerência (triangulação que valida a metodologia); nos tweets, **divergem em qualidade** (o que valida a escolha do modelo). A escolha dos dois corpora é o que torna o resultado generalizável para "texto longo formal" vs. "texto curto social".
+
+### 8.2 O padrão de pré-processamento: cada algoritmo carrega o ônus em uma camada distinta
+
+Este é o produto central do objetivo "documentar o padrão de modificações que cada algoritmo exige". O achado, mais nítido do que "cada corpus é diferente":
+
+- **LDA carrega o ônus na camada de texto/vocabulário.** Em texto longo ele *exige* normalização linguística pesada (lematização spaCy, `filter_extremes`, stopwords iterativas, `html.unescape`) e responde a ela (o fix de entidades HTML sozinho moveu C_v 0.618→0.657, +6.3%). Em texto curto a mesma receita **atrapalha**: lematizar distorce gírias/hashtags, e o filtro de stopwords custom *nem alcança* o BoW do gensim (daí os resíduos `seta`, `the`, `tar`). O LDA precisa de muito pré-processamento onde funciona e não consegue aplicar o que precisaria onde é fraco.
+- **BERTopic carrega o ônus na camada estrutural/de clustering, não no texto.** O embedding absorve a semântica, então o texto entra quase cru (tweets: `message` limpo, sem lematização; Folha: `text_lemma`+emojis). O que ele exige calibrar são hiperparâmetros de estrutura — e é aí que está a segunda evidência central: **`eom`+mcs=8 (Folha) vs `leaf`+mcs=30 (tweets), literalmente opostos**, mais a dependência `reduce_outliers`↔estrutura que custou a recalibração 0.15→0.05.
+
+Enunciado para a dissertação: *o LDA demanda engenharia de vocabulário e degrada quando o corpus não a permite; o BERTopic demanda engenharia de clustering e é robusto ao pré-processamento textual — a configuração estrutural é que não transfere entre classes de corpus.* A receita completa está na Seção 4.4.
+
+### 8.3 Trade-off operacional (custo, rastreabilidade, supervisão)
+
+- **BERTopic é mais caro, mas o custo não está na limpeza de texto** (essa é barata): está em **computar embeddings 4096d + o sweep estrutural com refit** (180 combinações na Folha, 108 nos tweets). O LDA cacheia o grid de K; o BERTopic paga um refit completo por combinação. Essa é a assimetria de tempo real.
+- **LDA vence em velocidade de investigação de K e em rastreabilidade** (grid cacheado; θ suave por documento; 100% de cobertura auditável). É o modelo para quem precisa de resultado defensável e reproduzível linha a linha.
+- **BERTopic vence em ser totalmente não supervisionado e em tratar outliers como sinal** (documento genuinamente sem tópico não é forçado a um), com o `reduce_outliers` funcionando como dial cobertura↔pureza.
+- **Nomeação via LLM é o resultado metodológico mais limpo** justamente porque é uma tarefa *verificável* (nome bom vs. ruim é inspecionável): 7/29 erros → 0 erros críticos nos 4 runs finais.
+
+### 8.4 Validação ponto a ponto das conclusões do autor
+
+Antes de fechar o guia de decisão, as conclusões informais registradas pelo autor durante a análise dos 4 runs foram confrontadas com os números da Seção 5 e com o `params.yaml`. Todas se confirmam, com um ajuste de precisão que vale para a redação final da dissertação:
+
+- ✅ **"A Folha rodou bem em BERTopic e em LDA"** — confirmado; o ponto mais forte é que os dois modelos **convergem** (triangulação: C_v 0.620 e 0.657, mesmos temas principais — política, covid, desmatamento, copa, economia).
+- ✅ **"Nos tweets, o BERTopic rodou bem e o LDA teve resultado considerável"** — confirmado: C_v 0.679 (BERTopic) vs. 0.527 (LDA) no mesmo top-20. "Considerável" é o termo correto — não é um resultado descartável, mas é claramente inferior ao BERTopic no mesmo corpus.
+- ⚠️ **"O BERTopic demora muito mais no pré-processamento e no grid search"** — precisão necessária para a dissertação: o custo não está na limpeza de texto (essa etapa é barata para o BERTopic — ver §8.2); está em **computar embeddings 4096d e no refit por combinação do sweep estrutural** (180 combinações na Folha, 108 nos tweets). O LDA cacheia o grid de K (`lda_metrics.csv`); o BERTopic paga um refit completo a cada combinação testada. É aí que mora a assimetria real de tempo (ver §8.3).
+- ✅ **"Ganhamos com os outliers (tê-los) e com o modelo ser não supervisionado"** — confirmado: o outlier é *feature*, não defeito (um documento genuinamente sem tópico não é forçado a um), e o `reduce_outliers` funciona como dial cobertura↔pureza (16.5% de outliers nos tweets após a recalibração da Seção 4.1, Camada 3).
+- ✅ **"O LDA ganha em velocidade para investigar K e em rastreabilidade"** — confirmado: grid de K cacheado (~13 min só na primeira vez), distribuição θ suave e auditável por documento, 100% de cobertura.
+- ✅ **"A nomeação via LLM funcionou bem"** — confirmado pela evidência: 7/29 erros (24%) no pipeline inicial → **0 erros críticos** nos 4 runs finais (`PIPELINE_BERTOPIC_FOLHA.md`). É o resultado metodológico mais limpo do projeto porque a tarefa é *verificável* (nome bom vs. ruim é inspecionável) — e é a base da analogia (e do contraste) discutidos na Seção 8.6.
+
+**Ajuste de precisão para a apresentação:** a comparação numérica principal não deve ficar em bases de top-N diferentes (0.620 Folha top-10 vs. 0.679 tweets top-20 — ver ressalva da Seção 8.5). A comparação limpa, e onde a inversão de coerência fica evidente, é sempre no **mesmo top-20 para os dois corpora**: BERTopic 0.549 (Folha) vs. 0.679 (tweets); LDA 0.657 (Folha) vs. 0.527 (tweets) — a base já usada no guia de decisão da Seção 8.1.
+
+### 8.5 Nota de verificação e rastreabilidade
+
+Os quatro runs de produção foram reconciliados contra os CSVs brutos (`robustness_topn.csv`, `metrics.csv`, `lda_metrics.csv`) e contra os `bertopic_overrides` do `params.yaml` — todos os números das Seções 5 e 8 batem com a fonte. Duas observações para reprodutibilidade:
+
+1. **O run BERTopic da Folha (`0628_221412`) não emitiu `bertopic_metrics.csv`** (versão anterior do notebook). Seus valores são integralmente reproduzíveis a partir de `bertopic_robustness_topn.csv` (C_v@10=0.62, Diversity=0.892, Sem_Coh=0.667, Exclus=0.542), mas só o run de tweets tem o CSV-resumo consolidado — ao reproduzir a Folha do zero, gerar o `metrics.csv` para fechar o par.
+2. **A tabela-resumo da Seção 5 mistura top-N** (Folha em top-10, tweets em top-20) porque o C_v@10 dos tweets sai NaN (bug de bigramas fora do dicionário unigrama, item 8 das limitações). A comparação honesta é sempre na mesma base top-20 (Seção 8.1) — a tabela deve ser lida com essa ressalva.
+
+### 8.6 Próxima direção — assessor de hiperparâmetros via LLM
+
+O protocolo de investigação em 5 camadas (Seção 4) é hoje conduzido manualmente: uma pessoa lê os CSVs de sweep, decide o próximo grid e verifica se a ordem de dependência entre camadas foi respeitada. A evolução natural é usar o LLM — que já provou valor mensurável na nomeação de tópicos (7/29 → 0 erros críticos, Seção 8.4) — como assessor desse processo. Mas nomear um tópico e selecionar hiperparâmetros são tarefas de natureza diferente, e essa diferença é o que decide se a ideia funciona ou reproduz o bug mais caro do projeto (item 11 da Seção 6).
+
+**Por que a analogia com a nomeação não vale diretamente:** nomear um tópico é uma tarefa que o LLM resolve e verifica sozinho — o prompt já contém tudo que é preciso (keywords, documentos representativos) e o resultado é inspecionável linha a linha. Selecionar hiperparâmetros não é: o LLM não tem como computar C_v, Topic Diversity ou o composite score — ele só pode ler os CSVs de um sweep já executado e sinais qualitativos (amostra de tópicos, taxa de outliers) para *propor* o próximo grid. Por isso o papel do LLM aqui é **assessor/orquestrador que estreita o espaço de busca**, nunca um otimizador que decide sozinho. Este é o princípio inegociável do design: *o LLM propõe; o composite score de um sweep real decide.*
+
+**Protocolo de 3 rodadas** (mapeado às camadas já validadas na Seção 4, com checkpoint humano entre cada uma):
+
+| Rodada | O humano roda antes | O assessor lê | O assessor propõe |
+|---|---|---|---|
+| **1 — Diagnóstico** | pipeline com config default | métricas baseline + amostra de tópicos + taxa de outliers | sintoma dominante (ex.: "outlier 40%, tópicos duplicados em nr=30") + **grade estrutural dirigida** — recortando o grid caro (ex. 180 → ~25 combinações no BERTopic; grade de K no LDA) |
+| **2 — Calibração** | o sweep estrutural/grid de K propostos na Rodada 1 | CSV do `sweep_bertopic_grid` (ou `lda_metrics.csv`) | o **vencedor estrutural pelo composite score** e, *só então*, a grade de `reduce_outliers` (estratégia/threshold) e `reduce_topics_nr`/`macro_k` (LDA: grade α×η) |
+| **3 — Final + pré-análise** | o run de produção final | `metrics.csv`/`robustness_topn.csv` do run final | confirmação da config final (ancorada no composite de um sweep já executado, nunca em opinião do LLM) + rascunho de pré-análise: achados, pontos de atenção (catch-alls, tópicos a fundir, FREX saturado) |
+
+**Regra dura, travada por design — não por boa vontade do prompt:** se uma rodada mexeu na estrutura (Camada 1: `n_neighbors`/`min_cluster_size`/`cluster_selection_method`), a proposta de `reduce_outliers` (Camada 3) fica bloqueada para a rodada seguinte. É exatamente o erro que gerou o item 11 da Seção 6 (outliers dos tweets calibrados sob a estrutura errada, `nn=10/mcs=8/eom`, quando a produção já usava `nn=15/mcs=30/leaf`) — a diferença é que aqui a regra é codificada no prompt do assessor, não deixada à disciplina manual.
+
+**Arquitetura** (especificada e com plano de implementação TDD pronto — ver referências ao final):
+
+- Módulo `_advisor.py` (notebook-puro, ao lado de `_helpers.py`) com funções de responsabilidade única: `collect_evidence` (lê os CSVs do run mais recente via `resolve_latest_dir`), `build_advisor_prompt` (injeta a definição do composite score, as regras de ordem de camada e o contrato de saída), `call_advisor` (único ponto de I/O externo — API Anthropic/OpenAI configurável, chave sempre por variável de ambiente), `parse_proposal` (separa o bloco YAML estruturado da pré-análise em prosa) e `run_advisor_round` (orquestrador chamado pelo notebook em 1 linha).
+- **Saída em dois blocos por rodada:** um YAML `proposal` (`round`, `target_layer`, `params_patch`, `sweep_grid`, `rationale_short`) e uma seção `## Pré-análise` em prosa livre.
+- **Validação não-destrutiva por allowlist:** `params_patch` só aceita caminhos conhecidos do `params.yaml` (hiperparâmetros de `bertopic`, `corpora.*.bertopic_overrides`, `lda`, `evaluation`); chave fora do allowlist é rejeitada e sinalizada ao humano, nunca aplicada. `evaluation.param_sweep_macro_k` é explicitamente proibida (chave inerte no projeto — nenhuma função em `_helpers.py` a consome).
+- **Ledger em disco** (`llm_advisor_state.json`, no diretório-base do modelo) com auto-detecção da rodada corrente — substitui contagem manual e dá histórico auditável.
+- **O assessor nunca escreve no `params.yaml` nem dispara sweeps** — só grava sua própria área de estado (`advisor_round_N_proposal.yaml` + `_report.md`); o humano aplica o patch manualmente. Em caso de resposta malformada, uma tentativa de retry mais estrita roda antes de marcar a rodada como `needs_review`.
+
+O maior ganho esperado não é "escolher o melhor hiperparâmetro" — é reduzir o gargalo real do protocolo: o refit do sweep estrutural (180/108 combinações, Seção 8.3), transformando-o num subconjunto dirigido de ~20–30 combinações por rodada. Especificação completa em `docs/superpowers/specs/2026-07-06-llm-param-selection-design.md`; plano de implementação (TDD, task-by-task) em `docs/superpowers/plans/2026-07-07-llm-param-selection.md`.
+
+---
+
+*Documento gerado em 2026-07-03 a partir dos quatro relatórios de pipeline e dos runs de produção definitivos. O PPTX de resultados parciais (04/06/2026) foi atualizado na mesma data para refletir estes valores. Atualizado em 2026-07-03 com a recalibração de `reduce_outliers` dos tweets (run `tweets_bre2022_20260703_101639`, threshold 0.15→0.05). Seção 8 (Conclusões — síntese, guia de decisão e verificação) adicionada em 2026-07-06. Seção 5 corrigida e Seção 8 expandida (8.4 validação ponto a ponto; 8.6 protocolo detalhado do assessor LLM) em 2026-07-07, após auditoria numérica contra os CSVs brutos e os documentos de spec/plano do assessor.*

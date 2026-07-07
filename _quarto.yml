@@ -1,0 +1,70 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - RESULTADOS_FINAIS.md
+    - 01-preprocessing/site/preprocessing.qmd
+    - 02-embeddings/site/embeddings.qmd
+    - 03-topic-modeling/site/investigacao-bertopic.qmd
+    - 03-topic-modeling/site/investigacao-lda.qmd
+    - 03-topic-modeling/site/bertopic-folha.qmd
+    - 03-topic-modeling/site/bertopic-tweets.qmd
+    - 03-topic-modeling/site/lda-folha.qmd
+    - 03-topic-modeling/site/lda-tweets.qmd
+
+execute:
+  enabled: false
+
+lang: pt-BR
+
+website:
+  title: "Topic Modeling PT-BR — BERTopic e LDA"
+  search: true
+  sidebar:
+    style: docked
+    contents:
+      - text: "Início"
+        href: index.qmd
+      - text: "Relatório Consolidado"
+        href: RESULTADOS_FINAIS.md
+      - section: "Corpus & Pipeline"
+        contents:
+          - text: "Pré-processamento"
+            href: 01-preprocessing/site/preprocessing.qmd
+          - text: "Embeddings"
+            href: 02-embeddings/site/embeddings.qmd
+      - section: "Investigação de Hiperparâmetros"
+        contents:
+          - text: "BERTopic (sweeps)"
+            href: 03-topic-modeling/site/investigacao-bertopic.qmd
+          - text: "LDA (grids)"
+            href: 03-topic-modeling/site/investigacao-lda.qmd
+      - section: "BERTopic"
+        contents:
+          - text: "Folha de S. Paulo"
+            href: 03-topic-modeling/site/bertopic-folha.qmd
+          - text: "Tweets BR 2022"
+            href: 03-topic-modeling/site/bertopic-tweets.qmd
+      - section: "LDA"
+        contents:
+          - text: "Folha de S. Paulo"
+            href: 03-topic-modeling/site/lda-folha.qmd
+          - text: "Tweets BR 2022"
+            href: 03-topic-modeling/site/lda-tweets.qmd
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/custom-light.scss, theme/custom-shared.scss]
+      dark: [darkly, theme/custom-dark.scss, theme/custom-shared.scss]
+    grid:
+      sidebar-width: 300px
+      body-width: 1600px
+      margin-width: 250px
+      gutter-width: 1.5em
+    toc: true
+    toc-depth: 3
+    lightbox: true
+    smooth-scroll: true
+    include-in-header: theme/lazy-iframes.html

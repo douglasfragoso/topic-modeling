@@ -1,0 +1,378 @@
+/*-- scss:rules --*/
+
+// ============================================================================
+// REPA — regras estruturais compartilhadas (claro + escuro)
+// Usa apenas os tokens --repa-* definidos em custom-light.scss/custom-dark.scss,
+// portanto o mesmo bloco vale para os dois modos sem duplicação de cor.
+// ============================================================================
+
+html {
+  font-size: 17px;
+}
+
+body {
+  line-height: 1.7;
+}
+
+main.content p {
+  margin-bottom: 1.15em;
+}
+
+// ---- Cabeçalho de título / editorial -------------------------------------
+
+#title-block-header.quarto-title-block {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--repa-border);
+}
+
+#title-block-header .title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+#title-block-header .subtitle {
+  font-family: var(--bs-font-sans-serif, sans-serif);
+  font-weight: 400;
+  font-size: 1.15rem;
+  color: var(--repa-muted);
+  margin-top: 0.35rem;
+  opacity: 1;
+}
+
+// "Lide" editorial: primeiro parágrafo de cada página ganha leve destaque
+#quarto-document-content > p:first-of-type {
+  font-size: 1.12rem;
+  line-height: 1.7;
+  color: var(--repa-ink);
+}
+
+// ---- Hierarquia de headings ------------------------------------------------
+
+.content h2.anchored,
+main h2.anchored {
+  margin-top: 3rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.5rem;
+  font-size: 1.55rem;
+  border-bottom: 1px solid var(--repa-border);
+}
+
+.content h3.anchored,
+main h3.anchored {
+  margin-top: 2.15rem;
+  margin-bottom: 0.85rem;
+  font-size: 1.2rem;
+}
+
+.content h4.anchored,
+main h4.anchored {
+  margin-top: 1.75rem;
+  font-size: 1.02rem;
+  font-family: var(--bs-font-sans-serif, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--repa-muted);
+}
+
+// ---- Links no corpo do texto ------------------------------------------------
+
+main.content a:not(.btn):not(.nav-link):not(.sidebar-link):not(.callout-toggle) {
+  text-decoration: none;
+  border-bottom: 1px solid var(--repa-link-underline);
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+main.content a:not(.btn):not(.nav-link):not(.sidebar-link):not(.callout-toggle):hover {
+  border-bottom-color: currentColor;
+}
+
+// ---- Código ------------------------------------------------------------
+
+code:not(pre code) {
+  background-color: var(--repa-code-bg);
+  color: var(--repa-code-fg);
+  padding: 0.15em 0.4em;
+  border-radius: 0.3rem;
+  font-size: 0.875em;
+  word-break: break-word;
+}
+
+div.sourceCode,
+pre.sourceCode {
+  border: 1px solid var(--repa-border);
+  border-radius: 0.5rem;
+}
+
+// ---- Tabelas -----------------------------------------------------------
+
+.table {
+  font-size: 0.95rem;
+  --bs-table-bg: transparent;
+}
+
+.table > thead {
+  vertical-align: bottom;
+}
+
+.table thead th {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--repa-headings);
+  border-bottom: 2px solid var(--repa-ink);
+  background-color: transparent;
+}
+
+.table td,
+.table th {
+  padding: 0.55rem 0.85rem;
+  border-color: var(--repa-border);
+  vertical-align: top;
+}
+
+.table tbody tr:nth-child(even) {
+  background-color: var(--repa-surface);
+}
+
+.table caption,
+caption.caption-top {
+  caption-side: top;
+  font-size: 0.85rem;
+  color: var(--repa-muted);
+  margin-bottom: 0.5rem;
+  text-align: left;
+}
+
+// Destaca células em negrito (usadas no texto para marcar a config/valor
+// vencedor em tabelas de sweep/grid) com a cor de acento.
+.table td strong,
+.table th strong {
+  color: var(--repa-primary);
+}
+
+// ---- Callouts ------------------------------------------------------------
+
+.callout {
+  border-radius: 0.5rem;
+  box-shadow: var(--repa-shadow);
+}
+
+.callout.callout-style-default {
+  border-left-width: 4px !important;
+}
+
+.callout .callout-title,
+.callout .callout-title p {
+  font-family: var(--bs-font-sans-serif, sans-serif);
+  font-weight: 600;
+}
+
+.callout .callout-body-container {
+  font-size: 0.95rem;
+}
+
+// Recorta as cores "candy" default do Bootstrap por uma paleta sóbria,
+// coerente com o acento do site (ver tokens --repa-callout-* por modo).
+// Mesma especificidade das regras geradas pelo tema base; como este
+// arquivo é compilado por último, estas regras vencem no cascade.
+div.callout-note.callout {
+  border-left-color: var(--repa-callout-note) !important;
+}
+div.callout-note.callout-style-default > .callout-header {
+  background-color: var(--repa-callout-note-bg) !important;
+}
+
+div.callout-tip.callout {
+  border-left-color: var(--repa-callout-tip) !important;
+}
+div.callout-tip.callout-style-default > .callout-header {
+  background-color: var(--repa-callout-tip-bg) !important;
+}
+
+div.callout-warning.callout {
+  border-left-color: var(--repa-callout-warning) !important;
+}
+div.callout-warning.callout-style-default > .callout-header {
+  background-color: var(--repa-callout-warning-bg) !important;
+}
+
+div.callout-caution.callout {
+  border-left-color: var(--repa-callout-caution) !important;
+}
+div.callout-caution.callout-style-default > .callout-header {
+  background-color: var(--repa-callout-caution-bg) !important;
+}
+
+div.callout-important.callout {
+  border-left-color: var(--repa-callout-important) !important;
+}
+div.callout-important.callout-style-default > .callout-header {
+  background-color: var(--repa-callout-important-bg) !important;
+}
+
+// ---- Panel tabsets (visualizações interativas / figuras) -----------------
+
+.panel-tabset > .nav-tabs {
+  border-bottom: 1px solid var(--repa-border);
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.panel-tabset > .nav-tabs .nav-link {
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--repa-muted);
+  font-weight: 500;
+  padding: 0.55rem 1rem;
+}
+
+.panel-tabset > .nav-tabs .nav-link:hover {
+  color: var(--repa-primary);
+  border-bottom-color: var(--repa-border);
+}
+
+.panel-tabset > .nav-tabs .nav-link.active {
+  color: var(--repa-primary);
+  font-weight: 600;
+  background-color: transparent;
+  border-bottom-color: var(--repa-primary);
+}
+
+.panel-tabset .tab-content {
+  padding-top: 1.25rem;
+}
+
+// ---- Figuras / lightbox ---------------------------------------------------
+
+.quarto-figure img,
+main.content > p > img,
+figure img {
+  border-radius: 0.35rem;
+  border: 1px solid var(--repa-border);
+}
+
+figure > figcaption,
+.figure-caption {
+  color: var(--repa-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+// Iframes de visualizações Plotly — moldura discreta no lugar do "sem borda"
+iframe {
+  border-radius: 0.5rem;
+  border: 1px solid var(--repa-border) !important;
+}
+
+// ---- Sidebar de navegação --------------------------------------------------
+
+.sidebar-navigation {
+  font-size: 0.92rem;
+}
+
+.sidebar-navigation .sidebar-title {
+  font-family: var(--bs-font-sans-serif, sans-serif);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.sidebar-navigation .sidebar-item .sidebar-link {
+  color: var(--repa-muted);
+  font-weight: 400;
+  border-left: 2px solid transparent;
+  padding-left: 0.5rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.sidebar-navigation .sidebar-item .sidebar-link:hover,
+.sidebar-navigation .sidebar-item .sidebar-link.active {
+  color: var(--repa-primary);
+  border-left-color: var(--repa-primary);
+  background-color: transparent;
+}
+
+.sidebar-navigation .sidebar-item-section > .sidebar-item-container > .sidebar-link {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  color: var(--repa-muted);
+}
+
+// ---- Table of contents (TOC) ----------------------------------------------
+
+#TOC,
+nav[role="doc-toc"] {
+  font-size: 0.85rem;
+}
+
+#TOC .toc-actions,
+nav[role="doc-toc"] .toc-actions {
+  color: var(--repa-muted);
+}
+
+#TOC a.nav-link.active,
+nav[role="doc-toc"] a.nav-link.active {
+  color: var(--repa-primary) !important;
+  font-weight: 600;
+  border-left: 2px solid var(--repa-primary);
+}
+
+#TOC a.nav-link,
+nav[role="doc-toc"] a.nav-link {
+  color: var(--repa-muted);
+  border-left: 2px solid transparent;
+  padding-left: 0.6rem;
+}
+
+// ---- Responsividade mobile -------------------------------------------------
+// Tabelas markdown (parâmetros, métricas, grids de sweep) não ganham wrapper
+// de scroll por padrão no Quarto — em telas estreitas estourariam a largura
+// e quebrariam o layout. Viram uma faixa com scroll horizontal próprio.
+.quarto-container table,
+main table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+// Números com formatação (ex.: "0.542 (c-TF-IDF)") não devem quebrar linha no
+// meio — preferimos manter em uma linha e rolar horizontal a espremer/quebrar
+// de forma ilegível.
+main table th,
+main table td {
+  white-space: nowrap;
+}
+
+// Figuras (matplotlib) nunca devem forçar scroll horizontal da página
+// inteira — a imagem encolhe para caber no container.
+main img {
+  max-width: 100%;
+  height: auto;
+}
+
+main pre {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// Iframes de visualizações Plotly já são width=100% (encolhem em largura),
+// mas a altura fixa (700-750px) fica desproporcional em telas de celular.
+@media (max-width: 575.98px) {
+  main table {
+    font-size: 0.82rem;
+  }
+
+  main table th,
+  main table td {
+    padding: 0.4rem 0.5rem;
+  }
+
+  iframe {
+    height: 420px !important;
+  }
+}

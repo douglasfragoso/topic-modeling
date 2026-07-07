@@ -1,0 +1,66 @@
+/*-- scss:defaults --*/
+
+// ============================================================================
+// REPA — tema claro (base: cosmo)
+// Paleta sóbria de identidade acadêmica: azul-petróleo como acento único,
+// tons de tinta neutros para texto, serif discreta para títulos (hierarquia
+// editorial) sobre sans-serif de sistema no corpo (leitura confortável).
+// ============================================================================
+
+$repa-primary:      #2f6690 !default; // acento principal — azul petróleo sóbrio
+$repa-ink:           #1f2937 !default; // texto principal
+$repa-headings:      #16232f !default; // títulos, ligeiramente mais escuro
+$repa-muted:         #5b6672 !default; // texto secundário / legendas
+
+$font-family-sans:  -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                     "Helvetica Neue", Arial, sans-serif !default;
+$font-family-serif:  Georgia, "Iowan Old Style", "Palatino Linotype",
+                     "Book Antiqua", Palatino, "Times New Roman", serif !default;
+$font-family-mono:   ui-monospace, SFMono-Regular, Menlo, Consolas,
+                     "Liberation Mono", monospace !default;
+
+$primary:                 $repa-primary;
+$link-color:              $repa-primary;
+$body-color:              $repa-ink;
+$headings-color:          $repa-headings;
+$headings-font-weight:    600;
+$font-family-sans-serif:  $font-family-sans;
+$font-family-monospace:   $font-family-mono;
+$headings-font-family:    $font-family-serif;
+$line-height-base:        1.7;
+$table-border-color:      #e2e6ea;
+$code-color:              #3d5a73;
+
+/*-- scss:rules --*/
+
+:root {
+  --repa-primary: #{$repa-primary};
+  --repa-primary-strong: #24506f;
+  --repa-ink: #{$repa-ink};
+  --repa-headings: #{$repa-headings};
+  --repa-muted: #{$repa-muted};
+  --repa-border: #e2e6ea;
+  --repa-surface: #f6f8fa;
+  --repa-surface-strong: #eef1f4;
+  --repa-code-bg: #eef1f4;
+  --repa-code-fg: #3d5a73;
+  --repa-link-underline: rgba(47, 102, 144, 0.35);
+  --repa-shadow: 0 1px 3px rgba(16, 24, 32, 0.06);
+
+  // Callouts — cor sólida (borda) + tinta suave (cabeçalho), por tipo.
+  // Substituem os tons "candy" default do Bootstrap por uma paleta sóbria
+  // e coerente com o acento principal do site (aplicados via CSS explícito
+  // em custom-shared.scss, não via variáveis Sass — o mapeamento interno
+  // do Quarto para cores de callout não reage de forma confiável a
+  // $warning/$success/$orange/$danger redefinidos depois do tema base).
+  --repa-callout-note: #{$repa-primary};
+  --repa-callout-note-bg: #e8eff4;
+  --repa-callout-tip: #3f7d5c;
+  --repa-callout-tip-bg: #e6f0ea;
+  --repa-callout-warning: #b98a2e;
+  --repa-callout-warning-bg: #f6efe0;
+  --repa-callout-caution: #a15a34;
+  --repa-callout-caution-bg: #f3e9e2;
+  --repa-callout-important: #a13f3f;
+  --repa-callout-important-bg: #f5e6e6;
+}
