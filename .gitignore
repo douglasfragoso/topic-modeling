@@ -35,6 +35,8 @@ topic_modeling.docx
 !03-topic-modeling/data/output/folha/lda/folha_20260629_004450/**
 03-topic-modeling/data/output/folha/lda/folha_20260629_004450/lda_results.csv
 03-topic-modeling/data/output/folha/lda/folha_20260629_004450/lda_tsne_theta_interactive.html
+# ...exceto os HTMLs interativos embutidos via iframe no site Quarto (senao 404 no GitHub Pages)
+!03-topic-modeling/data/output/folha/lda/folha_20260629_004450/lda_tsne_theta_interactive.html
 
 # BERTopic folha — run final: folha_20260628_221412 (definitivo, cf. PIPELINE_BERTOPIC_FOLHA.md)
 # + sweep_*.csv dos runs de investigação (20260626_120557/215339, 20260627_011227/111417)
@@ -43,12 +45,20 @@ topic_modeling.docx
 !03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/**
 03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_results.csv
 03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/*.html
+# ...exceto os HTMLs interativos embutidos via iframe no site Quarto (senao 404 no GitHub Pages)
+!03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_topic_map.html
+!03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_hierarchy.html
+!03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_barchart.html
+!03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_sankey_reduce_topics.html
+!03-topic-modeling/data/output/folha/bertopic/folha_20260628_221412/bertopic_documents_interactive.html
 
 # LDA tweets — run final: tweets_bre2022_20260701_214134
 03-topic-modeling/data/output/tweets_bre2022/lda/tweets_bre2022_202*/*
 !03-topic-modeling/data/output/tweets_bre2022/lda/tweets_bre2022_20260701_214134/**
 03-topic-modeling/data/output/tweets_bre2022/lda/tweets_bre2022_20260701_214134/lda_results.csv
 03-topic-modeling/data/output/tweets_bre2022/lda/tweets_bre2022_20260701_214134/lda_tsne_theta_interactive.html
+# ...exceto os HTMLs interativos embutidos via iframe no site Quarto (senao 404 no GitHub Pages)
+!03-topic-modeling/data/output/tweets_bre2022/lda/tweets_bre2022_20260701_214134/lda_tsne_theta_interactive.html
 
 # BERTopic tweets — run final: tweets_bre2022_20260703_101639 (reduce_outliers
 # recalibrado sob nn=15/mcs=30/leaf, threshold 0.15->0.05 — PIPELINE_TWEETS_BERTOPIC.md §18).
@@ -62,6 +72,12 @@ topic_modeling.docx
 !03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/**
 03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_results.csv
 03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/*.html
+# ...exceto os HTMLs interativos embutidos via iframe no site Quarto (senao 404 no GitHub Pages)
+!03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_topic_map.html
+!03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_hierarchy.html
+!03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_barchart.html
+!03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_sankey_reduce_topics.html
+!03-topic-modeling/data/output/tweets_bre2022/bertopic/tweets_bre2022_20260703_101639/bertopic_documents_interactive.html
 
 # Models
 *_model/
