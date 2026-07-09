@@ -1,9 +1,9 @@
 # LDA — Folha de São Paulo: Documentação Completa do Pipeline
 
-> **Corpus:** Folha de São Paulo 2024 — PT-BR, textos jornalísticos longos
+> **Corpus:** Folha de São Paulo 2024, PT-BR, textos jornalísticos longos
 > **Notebook:** `02_lda_folha.ipynb`
 > **Configuração:** `03-topic-modeling/configs/params.yaml`
-> **Última revisão:** 2026-06-29 — resultados definitivos do run `folha_20260629_004450` (corpus corrigido, prompt melhorado, pipeline completo re-rodado)
+> **Última revisão:** 2026-06-29: resultados definitivos do run `folha_20260629_004450` (corpus corrigido, prompt melhorado, pipeline completo re-rodado)
 
 ---
 
@@ -122,7 +122,7 @@ corpus_limpo.csv
 
 ### Por que 5k e não o corpus completo?
 
-O LDA usa **Gibbs sampling** (ou inferência variacional) — algoritmos iterativos que escalam quadraticamente com o número de documentos em versões básicas. O `LdaMulticore` do gensim é eficiente, mas treinado em corpus grande com passes=20 pode levar horas em CPU.
+O LDA usa **Gibbs sampling** (ou inferência variacional), algoritmos iterativos que escalam quadraticamente com o número de documentos em versões básicas. O `LdaMulticore` do gensim é eficiente, mas treinado em corpus grande com passes=20 pode levar horas em CPU.
 
 A amostra de 5k documentos é estrategicamente escolhida para:
 - Tornar o treino viável em CPU (~13min para o grid K, ~30min para o treino final)
@@ -165,7 +165,7 @@ texto bruto → spaCy pt_core_news_lg → lemma de cada token → filtros → Di
 3. `len(lemma) <= 2` → descarta tokens muito curtos (artigos, preposições não filtrados)
 
 **Por que lematizar e não usar texto bruto?**
-LDA é sensível a variância morfológica: "eleição", "eleições", "eleicional" seriam 3 tokens distintos no BoW, inflando o vocabulário e espalhando o sinal de co-ocorrência. Com lematização, todos viram "eleição" — um único token com contagem acumulada.
+LDA é sensível a variância morfológica: "eleição", "eleições", "eleicional" seriam 3 tokens distintos no BoW, inflando o vocabulário e espalhando o sinal de co-ocorrência. Com lematização, todos viram "eleição", um único token com contagem acumulada.
 
 **Gensim Dictionary com `filter_extremes`:**
 
@@ -176,7 +176,7 @@ dictionary.filter_extremes(no_below=5, no_above=0.5)
 | Parâmetro | Valor | Significado | Tokens removidos |
 |-----------|-------|-------------|-----------------|
 | `no_below` | 5 | Remove token que aparece em < 5 docs | Hapax e erros de OCR |
-| `no_above` | 0.5 | Remove token em > 50% dos docs | "disse", "afirmou", "país" — genéricos |
+| `no_above` | 0.5 | Remove token em > 50% dos docs | "disse", "afirmou", "país" (genéricos) |
 
 **Resultado:** 17.303 palavras no vocabulário final (de ~80k antes do filtro). Essa redução de ~78% elimina ruído e acelera o Gibbs sampling.
 
@@ -196,14 +196,14 @@ O LDA precisa de K fixo antes do treino. Não há mecanismo automático como o H
 
 | K | C_v | Interpretação qualitativa |
 |---|-----|--------------------------|
-| 3 | 0.370 | Muito grosseiro — política, cultura, resto |
+| 3 | 0.370 | Muito grosseiro: política, cultura, resto |
 | 5 | 0.407 | Ainda grosseiro |
 | 7 | 0.491 | Começa a diferenciar editorias |
-| **8** | **0.532** | Pico local — 1 tópico por editoria aproximadamente |
+| **8** | **0.532** | Pico local: 1 tópico por editoria aproximadamente |
 | 10 | 0.519 | Leve queda (fragmentação inicial) |
 | 12 | 0.515 | — |
 | 15 | 0.500 | — |
-| **20** | **0.552** | **Peak global** — 2 sub-tópicos por editoria em média |
+| **20** | **0.552** | **Peak global**: 2 sub-tópicos por editoria em média |
 | 25 | 0.543 | Marginal vs K=20 |
 | 30 | 0.548 | Marginal; risco de fragmentação |
 
@@ -211,7 +211,7 @@ O LDA precisa de K fixo antes do treino. Não há mecanismo automático como o H
 
 ### Por que K=20 faz sentido para a Folha?
 
-O corpus tem **10 editorias balanceadas**: ilustrada, equilibrioesaude, poder, cotidiano, mercado, esporte, mundo, educacao, ciencia, ambiente. K=20 corresponde a ~2 sub-tópicos por editoria em média — captura subdivisões como:
+O corpus tem **10 editorias balanceadas**: ilustrada, equilibrioesaude, poder, cotidiano, mercado, esporte, mundo, educacao, ciencia, ambiente. K=20 corresponde a ~2 sub-tópicos por editoria em média, captura subdivisões como:
 - `mercado` → "política monetária/Selic" + "câmbio/comércio exterior"
 - `mundo` → "conflitos geopolíticos" + "eleições internacionais"
 - `ambiente` → "Amazônia/desmatamento" + "mudanças climáticas"
@@ -220,7 +220,7 @@ K=8 produziria tópicos que misturam sub-editorias distintas. K=30 começa a fra
 
 ### Limitação conhecida do C_v
 
-C_v penaliza K alto (Stevens et al. 2012): com mais tópicos, as top-10 palavras de cada tópico tendem a ter co-ocorrências mais fracas porque os tópicos ficam mais específicos. O pico em K=20 (e não K=30) pode refletir essa penalidade — o plateau K=20-30 (C_v: 0.543-0.552) indica que nessa faixa a granularidade é adequada.
+C_v penaliza K alto (Stevens et al. 2012): com mais tópicos, as top-10 palavras de cada tópico tendem a ter co-ocorrências mais fracas porque os tópicos ficam mais específicos. O pico em K=20 (e não K=30) pode refletir essa penalidade: o plateau K=20-30 (C_v: 0.543-0.552) indica que nessa faixa a granularidade é adequada.
 
 **Recomendação para dissertação:** reportar K=20 com nota de que o plateau K=20-30 sugere robustez da escolha nessa faixa.
 
@@ -236,7 +236,7 @@ C_v penaliza K alto (Stevens et al. 2012): com mais tópicos, as top-10 palavras
 |-------|--------|---------------|
 | Baixo (0.01) | Documentos concentrados em 1-2 tópicos | Cada artigo fala de 1 tema principal |
 | Alto (0.5, symmetric) | Documentos distribuídos entre muitos tópicos | Cada artigo é multi-temático |
-| symmetric (= 1/K = 0.05) | Prior uniforme — sem assunção a priori | Neutro epistemológico |
+| symmetric (= 1/K = 0.05) | Prior uniforme, sem assunção a priori | Neutro epistemológico |
 | asymmetric (= 1/[K-i]) | Alguns tópicos a priori mais prevalentes | Assume estrutura hierárquica |
 
 **η (eta):** Prior Dirichlet sobre a distribuição palavra→tópico (φ_z). Controla quão "exclusivo" é o vocabulário de cada tópico.
@@ -258,7 +258,7 @@ C_v penaliza K alto (Stevens et al. 2012): com mais tópicos, as top-10 palavras
 | symmetric | None | 0.5060 | 3427 | eta default |
 | 0.1 | None | 0.5059 | 3448 | — |
 | 0.5 | 0.01 | 0.5019 | 4220 | alpha alto degrada |
-| 0.01 | 0.1 | 0.5002 | 3303 | eta difuso — pior |
+| 0.01 | 0.1 | 0.5002 | 3303 | eta difuso: pior |
 | asymmetric | 0.01 | 0.4994 | 3963 | — |
 | 0.1 | 0.1 | 0.4993 | 3330 | — |
 | 0.5 | None | 0.4992 | 3634 | — |
@@ -269,13 +269,13 @@ C_v penaliza K alto (Stevens et al. 2012): com mais tópicos, as top-10 palavras
 
 ### Análise do NLP Engineer (2026-06-27)
 
-**Padrão eta:** `eta=0.01` domina as 3 primeiras posições. Um prior muito concentrado força cada tópico a depender de poucas palavras altamente específicas — exatamente o que aumenta a co-ocorrência das top-10 keywords medida pelo C_v. Para jornalismo com vocabulário técnico por editoria ("vacina"/"imunização" para equilibrioesaude; "bolsa"/"juros" para mercado), esse comportamento é semanticamente correto: cada editoria tem um léxico próprio.
+**Padrão eta:** `eta=0.01` domina as 3 primeiras posições. Um prior muito concentrado força cada tópico a depender de poucas palavras altamente específicas, exatamente o que aumenta a co-ocorrência das top-10 keywords medida pelo C_v. Para jornalismo com vocabulário técnico por editoria ("vacina"/"imunização" para equilibrioesaude; "bolsa"/"juros" para mercado), esse comportamento é semanticamente correto: cada editoria tem um léxico próprio.
 
-**Trade-off C_v vs Perplexidade:** `eta=0.01` eleva a perplexidade em ~15-25% relativo a `eta=None` (ex: 3979 vs 3427 para alpha=symmetric). Distribuições esparsas encaixam pior o modelo probabilístico globalmente, mas produzem tópicos mais legíveis. Para dissertação, C_v é a métrica de interpretabilidade humana — o trade-off favorece eta=0.01.
+**Trade-off C_v vs Perplexidade:** `eta=0.01` eleva a perplexidade em ~15-25% relativo a `eta=None` (ex: 3979 vs 3427 para alpha=symmetric). Distribuições esparsas encaixam pior o modelo probabilístico globalmente, mas produzem tópicos mais legíveis. Para dissertação, C_v é a métrica de interpretabilidade humana: o trade-off favorece eta=0.01.
 
-**alpha=symmetric:** Delta de 0.0009 em C_v vs alpha=0.01 é ruído estatístico. Documentos jornalísticos da Folha já são naturalmente focados em poucos tópicos por artigo — o prior alpha pouco importa porque os dados impõem concentração organicamente. `symmetric` é metodologicamente preferível: é o prior não-informativo canônico, sem assumir estrutura preexistente.
+**alpha=symmetric:** Delta de 0.0009 em C_v vs alpha=0.01 é ruído estatístico. Documentos jornalísticos da Folha já são naturalmente focados em poucos tópicos por artigo: o prior alpha pouco importa porque os dados impõem concentração organicamente. `symmetric` é metodologicamente preferível: é o prior não-informativo canônico, sem assumir estrutura preexistente.
 
-**Spread do grid:** Range C_v = 0.0134 (2.6%). O grid alpha/eta é **refinamento marginal** — a seleção de K foi o lever dominante (delta C_v = 0.182 entre K=3 e K=20). Isso é esperado: quando K está bem calibrado, a estrutura topica é robusta ao prior.
+**Spread do grid:** Range C_v = 0.0134 (2.6%). O grid alpha/eta é **refinamento marginal**: a seleção de K foi o lever dominante (delta C_v = 0.182 entre K=3 e K=20). Isso é esperado: quando K está bem calibrado, a estrutura topica é robusta ao prior.
 
 ### Configuração selecionada
 
@@ -300,9 +300,9 @@ model = train_lda(
 )
 ```
 
-`LdaMulticore` usa todos os cores disponíveis. `passes=20` significa que o algoritmo percorre o corpus completo 20 vezes — necessário para convergência em corpus de tamanho médio. O modelo produz:
+`LdaMulticore` usa todos os cores disponíveis. `passes=20` significa que o algoritmo percorre o corpus completo 20 vezes, necessário para convergência em corpus de tamanho médio. O modelo produz:
 - **φ (phi):** matriz K × vocab_size com P(palavra | tópico)
-- **θ (theta):** matriz n_docs × K com P(tópico | documento) — computada em `Cell 16`
+- **θ (theta):** matriz n_docs × K com P(tópico | documento), computada em `Cell 16`
 
 ---
 
@@ -314,20 +314,20 @@ O Cell 15 original chamava `name_all_topics(topics_keywords, model=..., base_url
 - Apenas 10 keywords por tópico (de `extract_topics_keywords(top_n=10)`)
 - 0 documentos representativos
 - Prompt básico sem few-shot e sem anti-redundância
-- `/no_think` no prompt (diretiva Qwen3 — gemma2:2b a trata como texto literal)
+- `/no_think` no prompt (diretiva Qwen3, que o gemma2:2b trata como texto literal)
 
 Para tópicos LDA amplos com K=20, apenas 10 keywords são insuficientes para distinguir sub-temas de editorias grandes como `mundo` ou `cotidiano`.
 
 ### Refinamento do prompt (2026-06-28)
 
-Espelhado do BERTopic (Seção 13 do `PIPELINE_BERTOPIC_FOLHA.md`), para reduzir rótulos redundantes em temas próximos e diluição em tópicos mistos (mantendo `gemma2:2b`):
+Espelhado do BERTopic (`PIPELINE_BERTOPIC_FOLHA.md`), para reduzir rótulos redundantes em temas próximos e diluição em tópicos mistos (mantendo `gemma2:2b`):
 
-1. **Few-shot de temas próximos distintos** (política climática vs. degelo polar) — ensina a diferenciar temas adjacentes.
-2. **Anti-redundância acionável** — identificar o termo que **DIFERENCIA** o tópico; proíbe sufixos "(2)"/"(gelo)".
-3. **Priorização por peso** — as PRIMEIRAS palavras-chave (maior probabilidade no φ) guiam o rótulo.
+1. **Few-shot de temas próximos distintos** (política climática vs. degelo polar): ensina a diferenciar temas adjacentes.
+2. **Anti-redundância acionável**: identificar o termo que diferencia o tópico; proíbe sufixos "(2)"/"(gelo)".
+3. **Priorização por peso**: as PRIMEIRAS palavras-chave (maior probabilidade no φ) guiam o rótulo.
 4. **Assunto dominante** quando as keywords misturam dois temas.
 
-> Afeta só a etapa de naming — re-executar a célula de nomeação aplica sem refazer o modelo.
+> Afeta só a etapa de naming: re-executar a célula de nomeação aplica sem refazer o modelo.
 
 ### Pipeline melhorado (Cell 15 reescrita)
 
@@ -345,7 +345,7 @@ Separado de `topics_keywords` (usado para métricas, top_n=10): o LLM recebe 50 
 
 #### Docs representativos por theta
 
-LDA não tem embeddings — não é possível calcular centróide no espaço vetorial como no BERTopic. O equivalente natural são os **documentos com maior probabilidade θ para o tópico**:
+LDA não tem embeddings: não é possível calcular centróide no espaço vetorial como no BERTopic. O equivalente natural são os **documentos com maior probabilidade θ para o tópico**:
 
 ```python
 def _representative_docs_lda(tid, n=3):
@@ -353,13 +353,13 @@ def _representative_docs_lda(tid, n=3):
     return [docs[i] for i in top_idx]
 ```
 
-`theta_arr[:, tid]` é o vetor de probabilidades de todos os documentos para o tópico `tid`. Os 3 primeiros do ranking são os documentos mais "puros" — falam principalmente do tema do tópico. Isso cumpre o mesmo papel dos 3 docs do centróide do BERTopic: mostrar ao LLM amplitude do tema sem ancorar num evento específico.
+`theta_arr[:, tid]` é o vetor de probabilidades de todos os documentos para o tópico `tid`. Os 3 primeiros do ranking são os documentos mais "puros": falam principalmente do tema do tópico. Isso cumpre o mesmo papel dos 3 docs do centróide do BERTopic: mostrar ao LLM amplitude do tema sem ancorar num evento específico.
 
 > **Theta inline:** O cell calcula theta inline se `theta_arr` ainda não está no namespace (execução fora de ordem), garantindo robustez.
 
 #### Anti-redundância acumulativa
 
-Idêntico ao BERTopic (Cell 45): nomes já atribuídos entram no prompt do próximo tópico. Maiores tópicos são nomeados primeiro — "ocupam" os nomes mais abrangentes; menores se diferenciam.
+Idêntico ao BERTopic (Cell 45): nomes já atribuídos entram no prompt do próximo tópico. Maiores tópicos são nomeados primeiro: "ocupam" os nomes mais abrangentes; menores se diferenciam.
 
 ```python
 _order_lda = sorted(range(BEST_K), key=lambda t: -_topic_counts_lda.get(t, 0))
@@ -395,7 +395,7 @@ Calculada duas vezes: no grid (passes=10, estimativa rápida) e após o treino f
 - 0.40-0.55: razoável para corpus genérico (jornalismo coberto)
 - > 0.55: boa coerência (esperado em corpus técnico especializado)
 
-O corpus Folha (jornalismo generalista) atinge C_v~0.55 @ K=20 — adequado para o tipo de dado.
+O corpus Folha (jornalismo generalista) atinge C_v~0.55 @ K=20, adequado para o tipo de dado.
 
 ### Perplexidade
 
@@ -403,23 +403,23 @@ O corpus Folha (jornalismo generalista) atinge C_v~0.55 @ K=20 — adequado para
 perplexity = float(np.exp(-model.log_perplexity(corpus_bow)))
 ```
 
-Mede o quanto o modelo "se surpreende" com os dados — proxy de fit probabilístico. Menor = melhor. Não é comparável com C_v (trade-off intrínseco: eta=0.01 eleva perplexidade para ganhar coerência). Reportar como diagnóstico secundário na dissertação.
+Mede o quanto o modelo "se surpreende" com os dados, proxy de fit probabilístico. Menor = melhor. Não é comparável com C_v (trade-off intrínseco: eta=0.01 eleva perplexidade para ganhar coerência). Reportar como diagnóstico secundário na dissertação.
 
-> **Nota:** é calculada **in-sample** (sobre `corpus_bow`, o próprio conjunto de treino), não sobre dado retido. Mede fit no dado visto, não generalização — modelos com mais tópicos tendem a perplexidade de treino menor por sobreajuste. Descrever na dissertação como "perplexidade de treino".
+> **Nota:** é calculada **in-sample** (sobre `corpus_bow`, o próprio conjunto de treino), não sobre dado retido. Mede fit no dado visto, não generalização: modelos com mais tópicos tendem a perplexidade de treino menor por sobreajuste. Descrever na dissertação como "perplexidade de treino".
 
 ### Exclusividade, Diversity, FREX
 
-Definições idênticas ao BERTopic — ver `PIPELINE_BERTOPIC_FOLHA.md` Seção 14. A **exclusividade** usa a mesma função `compute_exclusivity_ctfidf` (versão contínua: para cada keyword top-N, fração da massa de score concentrada no tópico), aplicada à matriz φ (phi) do gensim no lugar do c-TF-IDF do BERTopic. Os scores `topic_word_scores` são construídos da matriz φ **completa** (todas as palavras com P(w|t) > 0), `top_n = top_n_keywords_metrics` (20) — exatamente como no BERTopic. Os valores de exclusividade LDA e BERTopic são, portanto, **diretamente comparáveis** (mesma escala). FREX e Diversity também são calculadas sobre φ.
+Definições idênticas ao BERTopic (`PIPELINE_BERTOPIC_FOLHA.md`). A **exclusividade** usa a mesma função `compute_exclusivity_ctfidf` (versão contínua: para cada keyword top-N, fração da massa de score concentrada no tópico), aplicada à matriz φ (phi) do gensim no lugar do c-TF-IDF do BERTopic. Os scores `topic_word_scores` são construídos da matriz φ **completa** (todas as palavras com P(w|t) > 0), `top_n = top_n_keywords_metrics` (20), exatamente como no BERTopic. Os valores de exclusividade LDA e BERTopic são, portanto, **diretamente comparáveis** (mesma escala). FREX e Diversity também são calculadas sobre φ.
 
-> **⚠ FREX suspeito (verificar antes de reportar):** nas rodadas de 2026-06-28 o FREX ficou ~0.97 (LDA) / ~0.98 (BERTopic) e **constante** em todos os top_n. FREX deveria variar conforme a lista de keywords — o valor achatado indica **saturação/possível bug em `compute_frex_score`**. Não reportar esse número na dissertação sem antes auditar a função.
+> **⚠ FREX suspeito (verificar antes de reportar):** nas rodadas de 2026-06-28 o FREX ficou ~0.97 (LDA) / ~0.98 (BERTopic) e constante em todos os top_n. FREX deveria variar conforme a lista de keywords: o valor achatado indica **saturação/possível bug em `compute_frex_score`**. Não reportar esse número na dissertação sem antes auditar a função.
 
-> Versões anteriores deste notebook usavam `compute_exclusivity` (binária: conta keywords que aparecem em um único tópico), que **não** era comparável ao BERTopic. Corrigido na auditoria de 2026-06-27.
+> Versões anteriores deste notebook usavam `compute_exclusivity` (binária: conta keywords que aparecem em um único tópico), que não era comparável ao BERTopic. Corrigido na auditoria de 2026-06-27.
 
 ### Estabilidade Jaccard
 
-Para cada seed alternativo em `stability_seeds`, treina um LDA independente (com `alpha=best_alpha, eta=best_eta`, idêntico ao modelo final) e calcula o índice de Jaccard entre as top-N keywords de cada par de tópicos alinhados. LDA é mais instável que BERTopic para tópicos de baixa coerência — o Jaccard por tópico identifica os mais frágeis.
+Para cada seed alternativo em `stability_seeds`, treina um LDA independente (com `alpha=best_alpha, eta=best_eta`, idêntico ao modelo final) e calcula o índice de Jaccard entre as top-N keywords de cada par de tópicos alinhados. LDA é mais instável que BERTopic para tópicos de baixa coerência: o Jaccard por tópico identifica os mais frágeis.
 
-> ⚠ **DESATIVADA na configuração de produção.** Jaccard requer ao menos um seed **diferente** do seed final (42). Com `stability_seeds: [42]` (config atual), não há seed alternativo: as células de estabilidade fazem *skip* explícito (imprimem "DESATIVADA"), não treinam o modelo duplicado nem geram `lda_stability_boxplot.png`. Para ativar, adicionar ao menos um seed (ex.: `stability_seeds: [42, 123]`) em `params.yaml > evaluation`. **Não reportar Jaccard na dissertação** sem antes ativar com seeds adicionais.
+> ⚠ **DESATIVADA na configuração de produção.** Jaccard requer ao menos um seed diferente do seed final (42). Com `stability_seeds: [42]` (config atual), não há seed alternativo: as células de estabilidade fazem *skip* explícito (imprimem "DESATIVADA"), não treinam o modelo duplicado nem geram `lda_stability_boxplot.png`. Para ativar, adicionar ao menos um seed (ex.: `stability_seeds: [42, 123]`) em `params.yaml > evaluation`. **Não reportar Jaccard na dissertação** sem antes ativar com seeds adicionais.
 
 ### Distribuição θ (doc→tópico)
 
@@ -442,12 +442,12 @@ O LDA atribui probabilidade a **todos os K tópicos** para cada documento (nenhu
 
 ### Quando LDA captura o que BERTopic não captura
 
-- Documentos genuinamente multi-temáticos (matérias de opinião que cruzam política e economia): LDA distribui a probabilidade entre ambos; BERTopic force-classifica no tópico dominante.
+- Documentos multi-temáticos (matérias de opinião que cruzam política e economia): LDA distribui a probabilidade entre ambos; BERTopic force-classifica no tópico dominante.
 - Tópicos com vocabulário sobreposto: LDA usa co-ocorrência; BERTopic usa distância semântica e pode separar mesmo com vocabulário parecido.
 
 ### Quando BERTopic captura o que LDA não captura
 
-- Polissemia: "banco" financeiro vs "banco" de praça — embeddings distinguem; BoW não.
+- Polissemia: "banco" financeiro vs "banco" de praça, embeddings distinguem; BoW não.
 - Sub-temas com vocabulário muito similar: HDBSCAN pode separar clusters densos que o LDA funde num único tópico.
 - Documentos atípicos: BERTopic os isola como outliers; LDA os distribui em tópicos existentes.
 
@@ -514,7 +514,7 @@ Cada execução gera `data/output/folha/lda/folha_<AAAAMMDD>_<HHMMSS>/` (subpast
 | `lda_stability_boxplot.png` | Estabilidade Jaccard por tópico |
 | `lda_topics_seed<N>.csv` | Distribuição tópicos para cada seed de estabilidade |
 
-**Arquivos de cache (`BASE_OUTPUT_DIR = data/output/folha/lda/`, reutilizados entre runs — vivem no diretório-base, pai dos run dirs carimbados):**
+**Arquivos de cache (`BASE_OUTPUT_DIR = data/output/folha/lda/`, reutilizados entre runs: vivem no diretório-base, pai dos run dirs carimbados):**
 
 | Arquivo | Conteúdo |
 |---------|----------|
@@ -552,7 +552,7 @@ ollama serve
 
 ## 13. Resultados da Rodada de Produção (`folha_20260629_004450`)
 
-> Run de 2026-06-29: K=20, alpha=symmetric, eta=0.01, passes=20. Corpus `folha_20260628_185652` (`html.unescape` aplicado — entidades HTML corrigidas). Naming via `gemma2:2b` (prompt melhorado: 50 keywords + 3 docs representativos por theta + anti-redundância acumulativa + regra TEMA GERAL).
+> Run de 2026-06-29: K=20, alpha=symmetric, eta=0.01, passes=20. Corpus `folha_20260628_185652` (`html.unescape` aplicado: entidades HTML corrigidas). Naming via `gemma2:2b` (prompt melhorado: 50 keywords + 3 docs representativos por theta + anti-redundância acumulativa + regra TEMA GERAL).
 
 ### Métricas
 
@@ -562,22 +562,22 @@ ollama serve
 | Exclusividade (c-TF-IDF) | 0.457 | 0.446 | 0.542 | LDA < BERTopic (BoW menos exclusivo que embeddings) |
 | Topic Diversity (Dieng) | 0.770 | 0.765 | 0.892 | BERTopic mais diverso |
 | Perplexidade | 3431 | 3496 | — | Melhora com corpus limpo; diagnóstico secundário (in-sample) |
-| FREX | 0.974 | 0.972 | 0.982 | ⚠ saturado — **não reportar sem auditar** (ver Seção 9) |
+| FREX | 0.974 | 0.972 | 0.982 | ⚠ saturado: **não reportar sem auditar** |
 
-20 tópicos, **0% outliers** (LDA atribui todos os docs — contraste com 21.7% do BERTopic).
+20 tópicos, **0% outliers** (LDA atribui todos os docs, contraste com 21.7% do BERTopic).
 
-> **Por que C_v melhorou +6.3%?** O corpus anterior tinha entidades HTML não decodificadas (`&eacute;` → `eacute` como token) que inflavam o vocabulário com ruído. Com o corpus limpo, as co-ocorrências nas top-10 keywords são genuínas, elevando a C_v. O BERTopic não ganhou nessa dimensão porque o `stopwords_emojis` já filtrava esses tokens do CountVectorizer.
+> **Por que C_v melhorou +6.3%?** O corpus anterior tinha entidades HTML não decodificadas (`&eacute;` → `eacute` como token) que inflavam o vocabulário com ruído. Com o corpus limpo, as co-ocorrências nas top-10 keywords são reais, elevando a C_v. O BERTopic não ganhou nessa dimensão porque o `stopwords_emojis` já filtrava esses tokens do CountVectorizer.
 
 ### Qualidade dos tópicos
 
 **Limpos** (~15): T0 Economia BR/finanças, T1 Exploração espacial, T2 Desmatamento/Bolsonaro, T3 Conflitos internacionais, T5 Copa do Mundo, T6 Políticas Públicas/Justiça, T7 Economia global/inflação, T9 Genética/evolução, T10 Eleições, T11 Mudanças climáticas, T12 Vacinação/Covid, T15 Pesquisa científica, T16 Enem, T17 Educação/financiamento, T18 Polícia/segurança.
 
-**Com ressalvas** (característico de LDA — BoW distribui co-ocorrência):
-- **T4** "Paleontologia e fósseis" — keyword `gelo` na posição #1 (co-ocorrência espúria com tópicos de clima). Keywords seguintes (`fóssil`, `dinossauro`, `cientista`) confirmam a temática; nome correto.
-- **T8** "Literatura e história do homem" — grab-bag (pessoa, livro, vida, mundo, negro, pai, mulher). Tópico genuinamente misto; tratar como ressalva na análise.
-- **T13** "Cinema e música" — `the` em posição #8. Artigo inglês em citações PT-BR não filtrado pelo lematizador spaCy.
-- **T14** "Chuvas no litoral paulista" — muito específico; candidato a merge com T11 (clima) na análise qualitativa.
-- **T19** "Olímpicos e Atletas" — `seta` em posição #6. Símbolo `→` de listas tokenizado pelo gensim (ver nota).
+**Com ressalvas** (característico de LDA: BoW distribui co-ocorrência):
+- **T4** "Paleontologia e fósseis": keyword `gelo` na posição #1 (co-ocorrência espúria com tópicos de clima). Keywords seguintes (`fóssil`, `dinossauro`, `cientista`) confirmam a temática; nome correto.
+- **T8** "Literatura e história do homem": grab-bag (pessoa, livro, vida, mundo, negro, pai, mulher). Tópico misto; tratar como ressalva na análise.
+- **T13** "Cinema e música": `the` em posição #8. Artigo inglês em citações PT-BR não filtrado pelo lematizador spaCy.
+- **T14** "Chuvas no litoral paulista": muito específico; candidato a merge com T11 (clima) na análise qualitativa.
+- **T19** "Olímpicos e Atletas": `seta` em posição #6. Símbolo `→` de listas tokenizado pelo gensim.
 
 > **Tokens residuais `seta`/`the` no LDA:** o filtro `stopwords_emojis` do `params.yaml` só é aplicado ao CountVectorizer do BERTopic, não ao dicionário gensim do LDA. Esses tokens passam pelo `filter_extremes`. Sem impacto nos nomes dos tópicos; ruído interno nas keywords. Sem fix disponível sem reescrever a etapa de lematização.
 
@@ -585,8 +585,8 @@ ollama serve
 
 | Problema (run `122734`) | Solução (run `004450`) |
 |---|---|
-| T11 `**Pós-graduação e ciência brasileira.**` — markdown no nome | T15 "Pesquisa científica e saúde no Brasil" ✅ |
-| T12 "Crise no Ministério da Educação" — nome errado para keywords de ciência/CAPES | T12 "Vacinação e Covid no Brasil" ✅ |
+| T11 `**Pós-graduação e ciência brasileira.**`: markdown no nome | T15 "Pesquisa científica e saúde no Brasil" ✅ |
+| T12 "Crise no Ministério da Educação": nome errado para keywords de ciência/CAPES | T12 "Vacinação e Covid no Brasil" ✅ |
 | `eacute`, `ccedil` em keywords | Ausentes ✅ (corpus corrigido) |
 | C_v 0.618 | C_v **0.657** (+6.3%) ✅ |
 
@@ -600,10 +600,10 @@ ollama serve
 | Exclusividade LDA → c-TF-IDF (comparável) | ✅ corrigido |
 | Versionamento `lda/` vs `bertopic/` (folha) | ✅ corrigido |
 | Prompt de naming melhorado (anti-redundância, assunto dominante) | ✅ aplicado e re-rodado |
-| **Entidades HTML no preprocessing** (`html.unescape`) | ✅ **propagado** — pipeline 01→02→03 re-rodado (corpus `folha_20260628_185652`) |
-| `seta`/`the` em keywords LDA | ⚠ estrutural — `stopwords_emojis` não alcança gensim BoW; sem fix sem reescrever lematização |
-| FREX saturado (~0.97) | ⚠ aberto — auditar `compute_frex_score` ou não reportar na dissertação |
-| Estabilidade Jaccard | ➖ desativada por design (`stability_seeds=[42]`) — opcional (adicionar seed p/ ativar) |
+| **Entidades HTML no preprocessing** (`html.unescape`) | ✅ **propagado**: pipeline 01→02→03 re-rodado (corpus `folha_20260628_185652`) |
+| `seta`/`the` em keywords LDA | ⚠ estrutural: `stopwords_emojis` não alcança gensim BoW; sem fix sem reescrever lematização |
+| FREX saturado (~0.97) | ⚠ aberto: auditar `compute_frex_score` ou não reportar na dissertação |
+| Estabilidade Jaccard | ➖ desativada por design (`stability_seeds=[42]`), opcional (adicionar seed p/ ativar) |
 
 ---
 

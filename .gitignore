@@ -22,6 +22,19 @@ topic_modeling.docx
 !**/data/output/.gitkeep
 *.npy
 
+# === Imagens de distribuição do 01-preprocessing (embutidas no site Quarto) ===
+# Desigora só os PNGs dos runs de produção; corpus_limpo.csv (grande) permanece ignorado.
+!01-preprocessing/data/output/folha/
+01-preprocessing/data/output/folha/*
+!01-preprocessing/data/output/folha/folha_20260628_185652/
+01-preprocessing/data/output/folha/folha_20260628_185652/*
+!01-preprocessing/data/output/folha/folha_20260628_185652/preproc_*.png
+!01-preprocessing/data/output/tweets_bre2022/
+01-preprocessing/data/output/tweets_bre2022/*
+!01-preprocessing/data/output/tweets_bre2022/tweets_bre2022_20260629_215159/
+01-preprocessing/data/output/tweets_bre2022/tweets_bre2022_20260629_215159/*
+!01-preprocessing/data/output/tweets_bre2022/tweets_bre2022_20260629_215159/preproc_*.png
+
 # === Resultados de produção (folha + tweets_bre2022) para relatório final ===
 # Desigora apenas CSVs/PNGs pequenos; exclui arquivos > ~5 MB e HTMLs interativos grandes.
 # Runs de exploração permanecem ignorados, exceto seus sweep_*.csv (evidência dos sweeps

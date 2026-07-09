@@ -1,9 +1,9 @@
 # Tweets BR 2022 — Documentação do Corpus e Estratégia de Amostragem
 
-> **Corpus:** Tweets eleições presidenciais Brasil 2022 — PT-BR, textos curtos  
+> **Corpus:** Tweets eleições presidenciais Brasil 2022: PT-BR, textos curtos  
 > **Notebooks:** `lda/02_lda_tweets_bre2022.ipynb` · `bertopic/01_bertopic_tweets_bre2022.ipynb`  
 > **Configuração:** `01-preprocessing/configs/params.yaml` → corpus `tweets_bre2022`  
-> **Última revisão:** 2026-07-03 — `reduce_outliers` recalibrado sob `nn=15/mcs=30/leaf` (§18): sweep de estratégias/threshold re-executado (run `tweets_bre2022_20260703_094835`) e novo run de produção (`tweets_bre2022_20260703_101639`) com `threshold=0.05` — outlier_post cai de 37,6% para **16,5%** (cobertura 83,5%) com C_v/Diversity/Exclusividade praticamente inalterados. Pendência do §16 item 2 encerrada.
+> **Última revisão:** 2026-07-03. `reduce_outliers` recalibrado sob `nn=15/mcs=30/leaf`: sweep de estratégias/threshold re-executado (run `tweets_bre2022_20260703_094835`) e novo run de produção (`tweets_bre2022_20260703_101639`) com `threshold=0.05`. outlier_post cai de 37,6% para **16,5%** (cobertura 83,5%) com C_v/Diversity/Exclusividade praticamente inalterados. Pendência da recalibração do `reduce_outliers` encerrada.
 
 ---
 
@@ -32,7 +32,7 @@
 
 ## 1. Origem do dataset
 
-**Fonte:** Zenodo 14834749 — *Brazilian Elections 2022 Twitter Dataset*  
+**Fonte:** Zenodo 14834749: *Brazilian Elections 2022 Twitter Dataset*  
 **Dataset original:** ~7 milhões de tweets coletados durante o período eleitoral brasileiro de 2022  
 **Amostra disponível localmente:** 200.000 tweets (`data/raw/tweets_bre2022/tweets_bre2022.csv`, 163 MB)
 
@@ -58,7 +58,7 @@ Distribuição nos 200k tweets brutos:
 | Mês | Tweets brutos | % do total válido |
 |---|---|---|
 | 2022-08 | 29.489 | 15,5% |
-| **2022-09** | **0** | **0% — AUSENTE** |
+| **2022-09** | **0** | **0%: AUSENTE** |
 | 2022-10 | 21.690 | 11,4% |
 | 2022-11 | 64.940 | 34,1% |
 | 2022-12 | 74.372 | 39,1% |
@@ -87,7 +87,7 @@ Produzir um corpus balanceado de ~10k tweets para topic modeling, com representa
 
 | Mês | Evento eleitoral |
 |---|---|
-| 2022-08 | Campanha presidencial — início oficial (16/08) |
+| 2022-08 | Campanha presidencial: início oficial (16/08) |
 | 2022-10 | 1º turno (02/10) e 2º turno (30/10) |
 | 2022-11 | Pós-eleição, contestações e transição |
 | 2022-12 | Acampamentos pró-golpe, posse prevista |
@@ -105,7 +105,7 @@ A primeira tentativa usou `n_per_category=2000`, resultando em apenas **4.240 tw
 
 ### Solução: sobre-amostragem no pré-processamento
 
-Para compensar o atrito, `n_per_category` foi aumentado para **5.000** — valor que alimenta o pipeline com mais tweets brutos antes dos filtros, sem risco de esgotar nenhum mês (o menor pool, outubro, tem 21.690 disponíveis):
+Para compensar o atrito, `n_per_category` foi aumentado para **5.000**, valor que alimenta o pipeline com mais tweets brutos antes dos filtros, sem risco de esgotar nenhum mês (o menor pool, outubro, tem 21.690 disponíveis):
 
 | Mês | `n=5.000` amostrados | Sobreviveram | Taxa de retenção |
 |---|---|---|---|
@@ -114,7 +114,7 @@ Para compensar o atrito, `n_per_category` foi aumentado para **5.000** — valor
 | 2022-11 | 5.000 | 2.070 | 41,4% |
 | 2022-12 | 5.000 | 2.739 | 54,8% |
 
-> Outubro tem retenção consistentemente baixa (~28–34%) mesmo com mais amostras. Isso indica que os tweets de outubro têm alta proporção de retweets e/ou texto não-português detectado pelo `langdetect` — possivelmente reflexo do pico de engajamento (período de votação gera muito retweet de conteúdo institucional).
+> Outubro tem retenção consistentemente baixa (~28–34%) mesmo com mais amostras. Isso indica que os tweets de outubro têm alta proporção de retweets e/ou texto não-português detectado pelo `langdetect`, possivelmente reflexo do pico de engajamento (período de votação gera muito retweet de conteúdo institucional).
 
 ---
 
@@ -178,7 +178,7 @@ corpus_limpo.csv  →  8.811 tweets
 | 2022-12 | 2.739 | 31,1% | 26,1 | 24 |
 | **Total** | **8.811** | | **22,8 média** | **19 mediana** |
 
-> Outubro está sub-representado (15,7% vs ~25% esperado em distribuição uniforme). Isso é estrutural — reflexo do alto atrito desse mês no pré-processamento, não de viés na amostragem.
+> Outubro está sub-representado (15,7% vs ~25% esperado em distribuição uniforme). Isso é estrutural: reflexo do alto atrito desse mês no pré-processamento, não de viés na amostragem.
 
 ### Estatísticas de comprimento (palavras por tweet)
 
@@ -214,7 +214,7 @@ Distribuição característica de textos curtos: mediana de 19 palavras vs ~300 
 **BERTopic:**
 - `min_cluster_size` menor (textos curtos formam clusters menores)
 - `min_samples` menor (reduz outliers, que são especialmente altos em textos curtos)
-- `reduce_outliers` pode precisar de sweep específico — parâmetros ótimos da Folha não generalizam diretamente
+- `reduce_outliers` pode precisar de sweep específico: parâmetros ótimos da Folha não generalizam diretamente
 
 **LDA:**
 - `filter_extremes` com `no_below` provavelmente menor que 5 (corpus menor, vocab mais restrito)
@@ -261,7 +261,7 @@ tweets_bre2022:
 
 ## 9. Pipeline BERTopic — arquitetura e diferenças em relação ao Folha
 
-> Esta seção documenta a execução do `01_bertopic_tweets_bre2022.ipynb` no mesmo nível de profundidade do `PIPELINE_BERTOPIC_FOLHA.md`. Os **conceitos fundamentais de BERTopic** (o que é UMAP, HDBSCAN, c-TF-IDF, MMR, a ordem obrigatória do pós-processamento em 4 etapas, as métricas C_v/Diversity/Exclusividade/FREX) são **idênticos** ao Folha — não são repetidos aqui na íntegra; ver `PIPELINE_BERTOPIC_FOLHA.md` §1, §5-8, §14 para a explicação pedagógica completa. Esta seção foca no que **é específico dos tweets**: construção dos `docs`, e os resultados dos sweeps rodados para este corpus.
+> Esta seção documenta a execução do `01_bertopic_tweets_bre2022.ipynb` no mesmo nível de profundidade do `PIPELINE_BERTOPIC_FOLHA.md`. Os **conceitos fundamentais de BERTopic** (o que é UMAP, HDBSCAN, c-TF-IDF, MMR, a ordem obrigatória do pós-processamento em 4 etapas, as métricas C_v/Diversity/Exclusividade/FREX) são **idênticos** ao Folha e não são repetidos aqui na íntegra; ver `PIPELINE_BERTOPIC_FOLHA.md` para a explicação pedagógica completa. Esta seção foca no que **é específico dos tweets**: construção dos `docs`, e os resultados dos sweeps rodados para este corpus.
 
 ### Arquitetura (idêntica ao Folha, mesmo `_helpers.py`)
 
@@ -307,7 +307,7 @@ corpus_limpo.csv + embeddings_qwen3_4096d.npy
 
 ### Diferenças na construção dos `docs`
 
-Ao contrário do Folha (que concatena `text_lemma + emoji_tokens`, ver `PIPELINE_BERTOPIC_FOLHA.md` §3), os tweets usam o texto limpo diretamente, sem lematização nem injeção de tokens emoji separados:
+Ao contrário do Folha (que concatena `text_lemma + emoji_tokens`, ver `PIPELINE_BERTOPIC_FOLHA.md`), os tweets usam o texto limpo diretamente, sem lematização nem injeção de tokens emoji separados:
 
 ```python
 # Cell 3 do notebook de tweets
@@ -315,17 +315,17 @@ docs     = df[TEXT_COL].astype(str).tolist()               # message (já limpo 
 docs_raw = df.get("message_raw", df[TEXT_COL]).astype(str).tolist()  # para LLM naming
 ```
 
-Emojis já são demojizados em texto (`❤️` → `coração_vermelho`) durante o `01-preprocessing`, então já chegam como tokens no `message` — não há uma etapa de lematização separada para tweets (textos curtos e informais respondem mal à lematização agressiva, que pode distorcer gírias e hashtags).
+Emojis já são demojizados em texto (`❤️` → `coração_vermelho`) durante o `01-preprocessing`, então já chegam como tokens no `message`. Não há uma etapa de lematização separada para tweets (textos curtos e informais respondem mal à lematização agressiva, que pode distorcer gírias e hashtags).
 
 ### Por que a config estrutural do Folha não se transferia diretamente
 
-O comprimento médio dos tweets (22,8 palavras, mediana 19 — ver §6) é ~15× menor que o dos artigos da Folha (~300 palavras/doc). Isso afeta diretamente:
+O comprimento médio dos tweets (22,8 palavras, mediana 19) é ~15× menor que o dos artigos da Folha (~300 palavras/doc). Isso afeta diretamente:
 
 - **Densidade dos embeddings:** textos curtos produzem embeddings menos "carregados" semanticamente, então a vizinhança UMAP (`n_neighbors`) que funciona bem para artigos longos não necessariamente serve para tweets.
 - **Tamanho natural dos clusters:** um `min_cluster_size=8` (calibrado para as "ilhas semânticas" de editorias jornalísticas) pode ser pequeno demais ou grande demais para tópicos eleitorais discutidos em milhares de tweets curtos e repetitivos (retweets, hashtags virais).
-- **Taxa de outliers:** textos curtos e ruidosos (gírias, abreviações, hashtags) tendem a gerar mais outliers no HDBSCAN — por isso o `params.yaml` já observava (§7) que `min_samples` é o parâmetro mais crítico para este corpus.
+- **Taxa de outliers:** textos curtos e ruidosos (gírias, abreviações, hashtags) tendem a gerar mais outliers no HDBSCAN, e por isso o `params.yaml` já observava que `min_samples` é o parâmetro mais crítico para este corpus.
 
-Por isso este corpus recebeu sua **própria rodada completa de `sweep_bertopic_grid`** (§12), em vez de herdar os valores do Folha.
+Por isso este corpus recebeu sua **própria rodada completa de `sweep_bertopic_grid`**, em vez de herdar os valores do Folha.
 
 ---
 
@@ -333,7 +333,7 @@ Por isso este corpus recebeu sua **própria rodada completa de `sweep_bertopic_g
 
 ### O problema
 
-O bloco `bertopic:` em `params.yaml` (umap/hdbscan/vectorizer/reduce_outliers/reduce_topics_nr) é **compartilhado entre todos os corpora** — não há bifurcação por `CORPUS_ID` nas células que o consomem (`bert_cfg = params["bertopic"]`, idêntico nas células 6 dos notebooks de Folha e tweets). Os valores atuais desse bloco são a calibração feita **para o Folha** (ver `PIPELINE_BERTOPIC_FOLHA.md` §16).
+O bloco `bertopic:` em `params.yaml` (umap/hdbscan/vectorizer/reduce_outliers/reduce_topics_nr) é **compartilhado entre todos os corpora**: não há bifurcação por `CORPUS_ID` nas células que o consomem (`bert_cfg = params["bertopic"]`, idêntico nas células 6 dos notebooks de Folha e tweets). Os valores atuais desse bloco são a calibração feita **para o Folha** (ver `PIPELINE_BERTOPIC_FOLHA.md`).
 
 Isso significa que aplicar diretamente o resultado do `sweep_bertopic_grid` dos tweets nesse bloco compartilhado **sobrescreveria silenciosamente a calibração do Folha**, já que os dois notebooks leem o mesmo `params["bertopic"]`.
 
@@ -379,7 +379,7 @@ bertopic_overrides:
     cluster_selection_method: leaf
 ```
 
-**Verificado:** o notebook do Folha não chama `apply_bertopic_overrides` (não precisa — `corpora.folha` não tem `bertopic_overrides`), e mesmo que chamasse, a ausência da chave faz a função devolver `bert_cfg` inalterado. Testado explicitamente: `bert_cfg` original (retornado por `params["bertopic"]`) permanece com `n_neighbors=10`/`min_cluster_size=8`/`eom` depois da chamada para o corpus `folha` — o merge é seguro e não tem efeito colateral entre corpora.
+**Verificado:** o notebook do Folha não chama `apply_bertopic_overrides` (não precisa: `corpora.folha` não tem `bertopic_overrides`), e mesmo que chamasse, a ausência da chave faz a função devolver `bert_cfg` inalterado. Testado explicitamente: `bert_cfg` original (retornado por `params["bertopic"]`) permanece com `n_neighbors=10`/`min_cluster_size=8`/`eom` depois da chamada para o corpus `folha`. O merge é seguro e não tem efeito colateral entre corpora.
 
 ---
 
@@ -393,10 +393,10 @@ ValueError: unable to interpret topic as either a list of tokens or a list of id
 
 ### Causa raiz
 
-1. O vetorizador do BERTopic usa `ngram_range: [1, 2]` (unigrama + bigrama) — um tópico pode ter keywords como `"eduardo bolsonaro"`.
+1. O vetorizador do BERTopic usa `ngram_range: [1, 2]` (unigrama + bigrama): um tópico pode ter keywords como `"eduardo bolsonaro"`.
 2. O `dictionary` do gensim usado para C_v é construído só com **unigramas** (`lemmatize_corpus`/`.split()`, célula "Métricas quantitativas completas").
-3. Quando um tópico cai com **todas** as keywords sendo bigramas fora desse vocabulário unigrama — o que aconteceu em pelo menos uma das 540 combinações do grid (`n_neighbors=10, min_cluster_size=30, min_samples=None, eom, reduce_nr=30`) — o `gensim.CoherenceModel` não consegue interpretar o tópico e levanta a exceção.
-4. A célula principal do notebook (fora do sweep) já tinha proteção — `try/except Exception as e: cv_score = None` — mas a função interna compartilhada pelos **3 sweeps** (`sweep_bertopic_grid`, `sweep_outlier_strategies`, `sweep_outlier_threshold`), `_bertopic_sweep_metrics()` em `_helpers.py`, chamava `compute_coherence_cv()` sem essa proteção.
+3. Quando um tópico cai com **todas** as keywords sendo bigramas fora desse vocabulário unigrama, o que aconteceu em pelo menos uma das 540 combinações do grid (`n_neighbors=10, min_cluster_size=30, min_samples=None, eom, reduce_nr=30`), o `gensim.CoherenceModel` não consegue interpretar o tópico e levanta a exceção.
+4. A célula principal do notebook (fora do sweep) já tinha proteção (`try/except Exception as e: cv_score = None`), mas a função interna compartilhada pelos **3 sweeps** (`sweep_bertopic_grid`, `sweep_outlier_strategies`, `sweep_outlier_threshold`), `_bertopic_sweep_metrics()` em `_helpers.py`, chamava `compute_coherence_cv()` sem essa proteção.
 
 ### Reprodução mínima (confirmou a hipótese antes de corrigir)
 
@@ -426,7 +426,7 @@ except ValueError:
 
 `NaN` é ignorado automaticamente pelo `.mean()` do pandas na agregação (`agg_grid`), então uma única combinação degenerada não contamina a média nem derruba o sweep. Corrige os **3** sweeps simultaneamente (`sweep_bertopic_grid`, `sweep_outlier_strategies`, `sweep_outlier_threshold` compartilham essa função interna).
 
-**Verificado em produção:** no re-run completo do grid (540 linhas), exatamente **1 linha** ficou com `C_v = NaN` (`nn=10, mcs=30, ms=None, eom, nr=30`) — confirma que o fix foi exercitado e não mascarou nenhum outro erro.
+**Verificado em produção:** no re-run completo do grid (540 linhas), exatamente **1 linha** ficou com `C_v = NaN` (`nn=10, mcs=30, ms=None, eom, nr=30`), o que confirma que o fix foi exercitado e não mascarou nenhum outro erro.
 
 ---
 
@@ -448,11 +448,11 @@ outlier_strategy:          "off"                          # isola efeito estrutu
 
 3 × 6 × 3 × 2 = **108 refits completos** (UMAP + HDBSCAN + c-TF-IDF) × 5 valores de `reduce_topics_nr` (pós-processamento barato, sem refit) = **540 linhas** no CSV agregado.
 
-> **Ressalva sobre Stability:** `param_sweep_seeds: [42]` usa apenas 1 seed — `Stability`/`Stab_std` ficam `NaN` para todas as linhas (a função `compute_stability` exige ≥2 seeds para calcular Jaccard entre execuções). A seleção abaixo usa apenas C_v/Diversity/Exclusividade/FREX. Rodar com 2+ seeds (dobra o tempo: ~110-140 min) validaria se a escolha é robusta a variação de seed, seguindo a mesma ressalva já documentada no Folha (`PIPELINE_BERTOPIC_FOLHA.md` §12.3).
+> **Ressalva sobre Stability:** `param_sweep_seeds: [42]` usa apenas 1 seed: `Stability`/`Stab_std` ficam `NaN` para todas as linhas (a função `compute_stability` exige ≥2 seeds para calcular Jaccard entre execuções). A seleção abaixo usa apenas C_v/Diversity/Exclusividade/FREX. Rodar com 2+ seeds (dobra o tempo: ~110-140 min) validaria se a escolha é robusta a variação de seed, seguindo a mesma ressalva já documentada no Folha (`PIPELINE_BERTOPIC_FOLHA.md`).
 
 ### Escolha estrutural — composite médio sobre os 5 `reduce_topics_nr`
 
-Isolando o efeito estrutural (média de C_v/Diversity/Exclus/FREX normalizados sobre os 5 valores de `reduce_nr`, mesmo método do Folha §12.3):
+Isolando o efeito estrutural (média de C_v/Diversity/Exclus/FREX normalizados sobre os 5 valores de `reduce_nr`, mesmo método do Folha):
 
 | n_neighbors | min_cluster_size | min_samples | cluster_selection_method | C_v (méd.) | Diversity (méd.) | Exclus (méd.) | FREX (méd.) | Composite |
 |---|---|---|---|---|---|---|---|---|
@@ -462,11 +462,11 @@ Isolando o efeito estrutural (média de C_v/Diversity/Exclus/FREX normalizados s
 | 15 | 35 | null | leaf | 0.646 | 0.928 | 0.826 | 0.985 | 0.766 |
 | 20 | 40 | null | leaf | 0.627 | 0.930 | 0.822 | 0.986 | 0.745 |
 
-**Achado principal: `leaf` domina estruturalmente para tweets** — o oposto do Folha, onde `eom` vence no regime `mcs=8/nr=25` (`PIPELINE_BERTOPIC_FOLHA.md` §6). Isso é consistente com a natureza do corpus: textos curtos e repetitivos (muitos retweets/hashtags virais) formam "ilhas" densas mais numerosas e menos hierárquicas — o `leaf` (que seleciona as folhas mais finas da árvore condensada) captura melhor essa estrutura do que o `eom` (que tende a mesclar em clusters maiores, adequado a poucas categorias jornalísticas bem definidas).
+O `leaf` domina estruturalmente para tweets, o oposto do Folha, onde `eom` vence no regime `mcs=8/nr=25` (`PIPELINE_BERTOPIC_FOLHA.md`). Isso é consistente com a natureza do corpus: textos curtos e repetitivos (muitos retweets/hashtags virais) formam "ilhas" densas mais numerosas e menos hierárquicas. O `leaf` (que seleciona as folhas mais finas da árvore condensada) captura melhor essa estrutura do que o `eom` (que tende a mesclar em clusters maiores, adequado a poucas categorias jornalísticas bem definidas).
 
 ### Granularidade (`reduce_topics_nr`) para o combo escolhido (nn=15, mcs=30, leaf)
 
-Mesmo critério do Folha ("melhor equilíbrio C_v/Diversity", §10 do doc do Folha):
+Mesmo critério do Folha ("melhor equilíbrio C_v/Diversity"):
 
 | reduce_nr | K | outlier_pre | C_v | Diversity | Exclus | FREX |
 |---|---|---|---|---|---|---|
@@ -476,9 +476,9 @@ Mesmo critério do Folha ("melhor equilíbrio C_v/Diversity", §10 do doc do Fol
 | **25** | **24** | **41,6%** | **0,696** | **0,915** | **0,798** | **0,990** ← **escolhido** |
 | 30 | 29 | 41,6% | 0,681 | 0,902 | 0,755 | 0,992 |
 
-`reduce_topics_nr=25` (K=24) tem o melhor C_v entre os 5 pontos e Diversity ainda alta (0,915 vs. máximo 0,956 em nr=10) — **o mesmo valor já usado (por herança do bloco compartilhado)**, então **não precisou de override**: o ponto ótimo do Folha (nr=25) também é o ponto ótimo para tweets, por coincidência de critério (não de valor absoluto de K — K=24 tópicos para 8.811 tweets é uma granularidade bem mais fina proporcionalmente do que K=24 para ~50k artigos da Folha).
+`reduce_topics_nr=25` (K=24) tem o melhor C_v entre os 5 pontos e Diversity ainda alta (0,915 vs. máximo 0,956 em nr=10), o mesmo valor já usado por herança do bloco compartilhado, então não precisou de override: o ponto ótimo do Folha (nr=25) também é o ponto ótimo para tweets, por coincidência de critério (não de valor absoluto de K: K=24 tópicos para 8.811 tweets é uma granularidade bem mais fina proporcionalmente do que K=24 para ~50k artigos da Folha).
 
-> **outlier_pre alto (41,6%):** medido com `outlier_strategy="off"` (isola o efeito estrutural, sem `reduce_outliers`) — não é a taxa final do pipeline, que aplica `reduce_outliers` depois (§13).
+> **outlier_pre alto (41,6%):** medido com `outlier_strategy="off"` (isola o efeito estrutural, sem `reduce_outliers`). Não é a taxa final do pipeline, que aplica `reduce_outliers` depois.
 
 ---
 
@@ -487,7 +487,7 @@ Mesmo critério do Folha ("melhor equilíbrio C_v/Diversity", §10 do doc do Fol
 **Run:** mesma execução (`tweets_bre2022_20260630_234301`)
 **Controles:** `run_outlier_sweep: true`, `run_threshold_sweep: true`
 
-> **Ressalva importante:** estes dois sweeps rodaram sobre a estrutura **antiga/compartilhada** (`n_neighbors=10, min_cluster_size=8, eom` — o default herdado do Folha antes do override do §10 existir). Ainda **não foram recalibrados** para a nova estrutura (`n_neighbors=15, min_cluster_size=30, leaf`, §12). Mesma situação documentada no Folha para o seu próprio threshold sweep (`PIPELINE_BERTOPIC_FOLHA.md` §9, nota final).
+> **Ressalva importante:** estes dois sweeps rodaram sobre a estrutura antiga/compartilhada (`n_neighbors=10, min_cluster_size=8, eom`, o default herdado do Folha antes de o override existir). Ainda não foram recalibrados para a nova estrutura (`n_neighbors=15, min_cluster_size=30, leaf`). Mesma situação documentada no Folha para o seu próprio threshold sweep (`PIPELINE_BERTOPIC_FOLHA.md`, nota final).
 
 ### 13.1 Estratégias (threshold=0, isola o mecanismo de decisão)
 
@@ -512,9 +512,9 @@ Mesmo padrão do Folha: threshold=0 (reatribuição total) derruba C_v/Exclus pa
 | 0,20 | 24 | 26,8% | 0,595 | 0,902 | 0,772 | 0,985 |
 | 0,30 | 24 | 27,5% | 0,573 | 0,902 | 0,774 | 0,985 |
 
-`threshold=0,20` tem C_v marginalmente melhor (+0,013) que `0,15`, com Diversity/Exclus praticamente empatados. A diferença é pequena e, como esta tabela foi computada sob a estrutura **antiga** (§13, ressalva acima), não há evidência forte o suficiente para mudar o valor herdado do Folha antes de recalibrar sob `nn=15/mcs=30/leaf`.
+`threshold=0,20` tem C_v marginalmente melhor (+0,013) que `0,15`, com Diversity/Exclus praticamente empatados. A diferença é pequena e, como esta tabela foi computada sob a estrutura antiga (ressalva acima), não há evidência forte o suficiente para mudar o valor herdado do Folha antes de recalibrar sob `nn=15/mcs=30/leaf`.
 
-> **⚠ Tabela histórica — superada em 2026-07-03.** Este sweep (`threshold=0,15`) rodou sob a estrutura antiga. O re-sweep sob `nn=15/mcs=30/leaf` (§18) mudou a decisão para **`threshold=0,05`** — ver §18 para o resultado definitivo e a justificativa completa.
+> **⚠ Tabela histórica: superada em 2026-07-03.** Este sweep (`threshold=0,15`) rodou sob a estrutura antiga. O re-sweep sob `nn=15/mcs=30/leaf` mudou a decisão para `threshold=0,05`.
 
 ---
 
@@ -540,20 +540,20 @@ tweets_bre2022:
 
 | Parâmetro | Valor | Evidência principal |
 |---|---|---|
-| `umap.n_neighbors` | **15** (override) | §12: composite 0,841, melhor entre os 108 combos estruturais |
-| `hdbscan.min_cluster_size` | **30** (override) | §12: robusto nos 5 `reduce_nr`; melhor Exclus/Diversity médios |
-| `hdbscan.cluster_selection_method` | **leaf** (override) | §12: `leaf` domina estruturalmente p/ textos curtos/repetitivos — oposto do Folha |
+| `umap.n_neighbors` | **15** (override) | composite 0,841, melhor entre os 108 combos estruturais |
+| `hdbscan.min_cluster_size` | **30** (override) | robusto nos 5 `reduce_nr`; melhor Exclus/Diversity médios |
+| `hdbscan.cluster_selection_method` | **leaf** (override) | `leaf` domina estruturalmente p/ textos curtos/repetitivos, oposto do Folha |
 | `hdbscan.min_samples` | `null` (herdado) | Não testado ganho vs. `null` no top-1; ver grid completo p/ outros valores |
-| `reduce_topics_nr` | **25** (herdado) | §12: mesmo critério do Folha, ponto ótimo coincide |
-| `reduce_outliers.strategy` | `c-tf-idf` (herdado, reconfirmado) | §18: reconfirmado sob a estrutura nova — C_v 0,492 vs 0,42-0,46 das outras 4 estratégias |
-| `reduce_outliers.threshold` | **`0,05`** (override, recalibrado) | §18: composite 0,832 vs 0,724 do `0,15` herdado; cobertura 62,4%→83,5% com C_v/Diversity/Exclus quase inalterados |
+| `reduce_topics_nr` | **25** (herdado) | mesmo critério do Folha, ponto ótimo coincide |
+| `reduce_outliers.strategy` | `c-tf-idf` (herdado, reconfirmado) | reconfirmado sob a estrutura nova: C_v 0,492 vs 0,42-0,46 das outras 4 estratégias |
+| `reduce_outliers.threshold` | **`0,05`** (override, recalibrado) | composite 0,832 vs 0,724 do `0,15` herdado; cobertura 62,4%→83,5% com C_v/Diversity/Exclus quase inalterados |
 
 ---
 
 ## 15. Resultado baseline (config antiga, herdada do Folha)
 
 **Run:** `data/output/tweets_bre2022/bertopic/tweets_bre2022_20260630_230717/`
-**Config:** `n_neighbors=10, min_cluster_size=8, eom, reduce_nr=25, reduce_outliers=c-tf-idf/0,15` (bloco compartilhado, sem override — o override do §10 ainda não existia quando este run foi feito)
+**Config:** `n_neighbors=10, min_cluster_size=8, eom, reduce_nr=25, reduce_outliers=c-tf-idf/0,15` (bloco compartilhado, sem override: o override ainda não existia quando este run foi feito)
 
 | Métrica | Valor |
 |---|---|
@@ -566,7 +566,7 @@ tweets_bre2022:
 | Coerência Semântica (top-20, `qwen3-embedding:0.6b`) | 0,652 |
 | FREX | 0,985 |
 
-Este é o resultado de referência **antes** da calibração estrutural do §12-14. Serve como baseline de comparação — análogo ao "Melhor Resultado Encontrado (baseline)" do Folha (`PIPELINE_BERTOPIC_FOLHA.md` §15) — mas aqui a config baseline é literalmente a config compartilhada herdada, não uma tentativa anterior descartada.
+Este é o resultado de referência antes da calibração estrutural. Serve como baseline de comparação, análogo ao "Melhor Resultado Encontrado (baseline)" do Folha (`PIPELINE_BERTOPIC_FOLHA.md`), mas aqui a config baseline é literalmente a config compartilhada herdada, não uma tentativa anterior descartada.
 
 ---
 
@@ -574,16 +574,16 @@ Este é o resultado de referência **antes** da calibração estrutural do §12-
 
 ### Concluído (2026-07-01)
 
-- **Wiring do override corrigido:** a célula 5 do notebook (`bert_cfg = params["bertopic"]`) estava **sem** a chamada a `apply_bertopic_overrides` descrita em §10 — verificado por grep no `.ipynb`, a função não aparecia em nenhuma célula. O notebook rodava com a config antiga (`nn=10/mcs=8/eom`, herdada da Folha) mesmo com `bertopic_overrides` já declarado em `params.yaml`. Corrigido: a célula agora chama `apply_bertopic_overrides(bert_cfg, cfg)` logo após ler o bloco compartilhado (código idêntico ao já documentado acima).
-- **Sweeps desligados:** `run_param_sweep`, `run_outlier_sweep` e `run_threshold_sweep` voltaram a `false` em `params.yaml` — os 3 sweeps já rodaram (run `tweets_bre2022_20260630_234301`) e os resultados estão consolidados em §12-13. Reativar só para recalibrar (ver item 2 abaixo).
-- **`param_sweep_macro_k`** (evaluation) é uma chave **morta**: não é lida por nenhuma função em `_helpers.py`. O sweep de macro_k que gera `bertopic_macro_k_sweep.csv` roda inline no notebook (cél. macro-temas), independente dessa chave — não remover, mas não esperar que ela afete o sweep estrutural.
+- **Wiring do override corrigido:** a célula 5 do notebook (`bert_cfg = params["bertopic"]`) estava sem a chamada a `apply_bertopic_overrides`: verificado por grep no `.ipynb`, a função não aparecia em nenhuma célula. O notebook rodava com a config antiga (`nn=10/mcs=8/eom`, herdada da Folha) mesmo com `bertopic_overrides` já declarado em `params.yaml`. Corrigido: a célula agora chama `apply_bertopic_overrides(bert_cfg, cfg)` logo após ler o bloco compartilhado (código idêntico ao já documentado acima).
+- **Sweeps desligados:** `run_param_sweep`, `run_outlier_sweep` e `run_threshold_sweep` voltaram a `false` em `params.yaml`: os 3 sweeps já rodaram (run `tweets_bre2022_20260630_234301`) e os resultados estão consolidados. Reativar só para recalibrar.
+- **`param_sweep_macro_k`** (evaluation) é uma chave morta: não é lida por nenhuma função em `_helpers.py`. O sweep de macro_k que gera `bertopic_macro_k_sweep.csv` roda inline no notebook (cél. macro-temas), independente dessa chave. Não remover, mas não esperar que ela afete o sweep estrutural.
 
 ### Pendente (próximos passos)
 
-1. ~~**Re-executar o notebook completo** agora que o override está de fato ligado~~ — ✅ **concluído**: run `tweets_bre2022_20260701_201916`, analisado em detalhe no §17.
-2. ~~**Recalibrar `reduce_outliers` (estratégia/threshold)** sob a nova estrutura~~ — ✅ **concluído 2026-07-03**: sweep re-executado sob `nn=15/mcs=30/leaf` (run `tweets_bre2022_20260703_094835`) e novo run de produção (`tweets_bre2022_20260703_101639`) com `threshold=0.05`. outlier_post: 37,6% → **16,5%**. Ver §18.
-3. **Opcional:** rodar o `sweep_bertopic_grid` com 2+ seeds para validar `Stability`/`Stab_std` (atualmente `NaN`, single-seed) — mesma ressalva metodológica já aceita no Folha.
-4. ~~**Macro temas:** ainda não recalculado sob a nova estrutura~~ — ✅ **concluído** no run do §17 (`bertopic_macro_k_sweep.csv` e `bertopic_macro_temas.csv` gerados sob `nn=15/mcs=30/leaf`), com ressalva de grab-bag no Macro 9 (ver §17); recomputado no run definitivo do §18, mesma estrutura de macros.
+1. ~~**Re-executar o notebook completo** agora que o override está de fato ligado~~. ✅ **concluído**: run `tweets_bre2022_20260701_201916`.
+2. ~~**Recalibrar `reduce_outliers` (estratégia/threshold)** sob a nova estrutura~~. ✅ **concluído 2026-07-03**: sweep re-executado sob `nn=15/mcs=30/leaf` (run `tweets_bre2022_20260703_094835`) e novo run de produção (`tweets_bre2022_20260703_101639`) com `threshold=0.05`. outlier_post: 37,6% → **16,5%**.
+3. **Opcional:** rodar o `sweep_bertopic_grid` com 2+ seeds para validar `Stability`/`Stab_std` (atualmente `NaN`, single-seed), mesma ressalva metodológica já aceita no Folha.
+4. ~~**Macro temas:** ainda não recalculado sob a nova estrutura~~. ✅ **concluído** (`bertopic_macro_k_sweep.csv` e `bertopic_macro_temas.csv` gerados sob `nn=15/mcs=30/leaf`), com ressalva de grab-bag no Macro 9; recomputado no run definitivo, mesma estrutura de macros.
 
 ### Arquivos de saída
 
@@ -599,9 +599,9 @@ Cada execução gera `data/output/tweets_bre2022/bertopic/tweets_bre2022_<AAAAMM
 | `bertopic_macro_temas.csv` | Mapeamento tópico → macro grupo |
 | `bertopic_macro_k_sweep.csv` | Avaliação de diferentes `macro_k` |
 | `bertopic_robustness_topn.csv/.png` | Sweep de robustez de métricas vs. top-N keywords |
-| `sweep_bertopic_grid.csv` / `_raw.csv` | Resultados do sweep estrutural (§12) |
-| `sweep_outlier_strategies.csv` / `_raw.csv` | Resultados do sweep de estratégias (§13.1) |
-| `sweep_outlier_threshold.csv` / `_raw.csv` | Resultados do sweep de threshold (§13.2) |
+| `sweep_bertopic_grid.csv` / `_raw.csv` | Resultados do sweep estrutural |
+| `sweep_outlier_strategies.csv` / `_raw.csv` | Resultados do sweep de estratégias |
+| `sweep_outlier_threshold.csv` / `_raw.csv` | Resultados do sweep de threshold |
 | `*.html` | Visualizações interativas Plotly (hierarquia, documentos, tópicos, sankey) |
 | `*.png` | Wordclouds, heatmaps, UMAP 2D, árvore macro |
 
@@ -609,7 +609,7 @@ Cada execução gera `data/output/tweets_bre2022/bertopic/tweets_bre2022_<AAAAMM
 
 ## 17. Resultados da Rodada de Produção Calibrada (`tweets_bre2022_20260701_201916`)
 
-> Primeiro run em que a config calibrada do §14 (`n_neighbors=15, min_cluster_size=30, cluster_selection_method=leaf`) foi **de fato exercitada** — o wiring bug do `apply_bertopic_overrides` (§16, "Concluído") impedia isso em todos os runs anteriores, incluindo o baseline do §15. Mesma estrutura de análise do `PIPELINE_BERTOPIC_FOLHA.md §18` ("Resultados da Rodada de Produção"), para permitir comparação direta entre os dois corpora.
+> Primeiro run em que a config calibrada (`n_neighbors=15, min_cluster_size=30, cluster_selection_method=leaf`) foi **de fato exercitada**: o wiring bug do `apply_bertopic_overrides` impedia isso em todos os runs anteriores, incluindo o baseline. Mesma estrutura de análise do `PIPELINE_BERTOPIC_FOLHA.md` ("Resultados da Rodada de Produção"), para permitir comparação direta entre os dois corpora.
 
 ### Versões dos artefatos
 
@@ -629,7 +629,7 @@ update_topics                       (c-TF-IDF reconstruído)
 Final:                              24 tópicos válidos | 3312 outliers (37.6%) | cobertura 62.4%
 ```
 
-O `outlier_pre=41.6%` bate exatamente com a previsão do §12 e o `K=24` bate com a previsão do §12/§14 (`reduce_topics_nr=25` já herdado do Folha) — confirma que este run de fato usou a estrutura calibrada, ao contrário do baseline do §15.
+O `outlier_pre=41.6%` e o `K=24` batem com o previsto (`reduce_topics_nr=25` já herdado do Folha): confirma que este run de fato usou a estrutura calibrada, ao contrário do baseline.
 
 ### Métricas — calibrado vs. baseline (mesmo corpus, mesmos `top_n`)
 
@@ -643,9 +643,9 @@ Comparação direta com o run `tweets_bre2022_20260630_230717` (baseline, config
 | 25 | 0.545 | **0.634** | +0.088 | 0.898 | 0.913 | 0.769 | 0.783 |
 | 30 | 0.519 | **0.573** | +0.054 | 0.892 | 0.900 | 0.762 | 0.771 |
 
-**Achado principal: a calibração estrutural (§12-14) melhorou C_v de forma consistente em todos os `top_n` comparáveis** (+0.05 a +0.12), confirmando que o sweep de 108 combinações valeu a pena — a mesma direção do que se esperava ao trocar `eom`→`leaf` e `mcs=8`→`30` para textos curtos e repetitivos.
+A calibração estrutural melhorou C_v de forma consistente em todos os `top_n` comparáveis (+0.05 a +0.12), confirmando que o sweep de 108 combinações valeu a pena, a mesma direção do que se esperava ao trocar `eom`→`leaf` e `mcs=8`→`30` para textos curtos e repetitivos.
 
-> **⚠ `top_n=10` retorna `NaN` no run calibrado.** É o mesmo bug documentado no §11: com `ngram_range=(1,2)`, um tópico cujas top-10 keywords caem 100% em bigramas fora do dicionário gensim (unigramas) quebra o `CoherenceModel`. O `try/except` do §11 protege os **sweeps**, mas a célula principal de métricas (fora do sweep) ainda pode propagar `NaN` para o `top_n` mais restritivo do `bertopic_robustness_topn.csv`. Não afetou o baseline (`top_n=10` válido lá), então é sensível à config — com `leaf`/`mcs=30` os tópicos ficam mais compactos e concentram mais bigramas nas primeiras posições. **Ação sugerida:** aplicar o mesmo `try/except ValueError → NaN` já usado em `_bertopic_sweep_metrics()` também na célula principal de robustez (`bertopic_robustness_topn`), se ainda não estiver lá.
+> **⚠ `top_n=10` retorna `NaN` no run calibrado.** É o mesmo bug já documentado: com `ngram_range=(1,2)`, um tópico cujas top-10 keywords caem 100% em bigramas fora do dicionário gensim (unigramas) quebra o `CoherenceModel`. O `try/except` protege os **sweeps**, mas a célula principal de métricas (fora do sweep) ainda pode propagar `NaN` para o `top_n` mais restritivo do `bertopic_robustness_topn.csv`. Não afetou o baseline (`top_n=10` válido lá), então é sensível à config: com `leaf`/`mcs=30` os tópicos ficam mais compactos e concentram mais bigramas nas primeiras posições. **Ação sugerida:** aplicar o mesmo `try/except ValueError → NaN` já usado em `_bertopic_sweep_metrics()` também na célula principal de robustez (`bertopic_robustness_topn`), se ainda não estiver lá.
 
 ### Outlier rate: regressão vs. baseline — evidencia a pendência do §16 item 2
 
@@ -654,11 +654,11 @@ Comparação direta com o run `tweets_bre2022_20260630_230717` (baseline, config
 | outlier_rate (pós `reduce_outliers`) | 25.9% | **37.6%** | +11.7pp (pior) |
 | Cobertura | 74.1% | **62.4%** | −11.7pp (pior) |
 
-A calibração estrutural melhora C_v/Diversity/Exclusividade, mas **piora bastante a taxa de outliers** — porque `strategy=c-tf-idf`/`threshold=0.15` (§13) foi calibrado sob a estrutura antiga (`nn=10/mcs=8/eom`) e nunca foi revalidado sob `nn=15/mcs=30/leaf`. Isso **confirma empiricamente** a ressalva já registrada no §13 e a pendência 2 do §16: falta rodar `sweep_outlier_strategies`/`sweep_outlier_threshold` sob a nova estrutura antes de considerar a config totalmente calibrada.
+A calibração estrutural melhora C_v/Diversity/Exclusividade, mas **piora bastante a taxa de outliers**: `strategy=c-tf-idf`/`threshold=0.15` foi calibrado sob a estrutura antiga (`nn=10/mcs=8/eom`) e nunca foi revalidado sob `nn=15/mcs=30/leaf`. Isso confirma empiricamente a ressalva já registrada: falta rodar `sweep_outlier_strategies`/`sweep_outlier_threshold` sob a nova estrutura antes de considerar a config totalmente calibrada.
 
 ### FREX — mesmo bug do Folha, confirmado num segundo corpus
 
-`FREX` varia entre 0.9889 (`top_n=10`) e 0.9897 (`top_n=100`) no run calibrado — variação de **0.0008** ao decuplicar o número de keywords, quando deveria cair de forma visível (mais keywords → menos exclusivas → FREX menor). É o mesmo padrão relatado em `PIPELINE_BERTOPIC_FOLHA.md §18` (`~0.982` constante para a Folha) — a reprodução em dois corpora distintos reforça que o bug está em `compute_frex_score`, não é peculiaridade de um corpus. **Não reportar FREX na dissertação** até a função ser auditada (mesma recomendação do Folha).
+`FREX` varia entre 0.9889 (`top_n=10`) e 0.9897 (`top_n=100`) no run calibrado: variação de **0.0008** ao decuplicar o número de keywords, quando deveria cair de forma visível (mais keywords → menos exclusivas → FREX menor). É o mesmo padrão relatado em `PIPELINE_BERTOPIC_FOLHA.md` (`~0.982` constante para a Folha): a reprodução em dois corpora distintos reforça que o bug está em `compute_frex_score`, não é peculiaridade de um corpus. **Não reportar FREX na dissertação** até a função ser auditada (mesma recomendação do Folha).
 
 ### 24 tópicos produzidos
 
@@ -689,17 +689,17 @@ A calibração estrutural melhora C_v/Diversity/Exclusividade, mas **piora basta
 | T22 | Renúncia e cadeia de Bolsonaro | braga, na cadeia, braga neto, neto, neto na | 44 | 0.908 |
 | T23 | Intolerância religiosa e racismo online | não vote, vote em, vote, racista, em racista | 36 | **0.993** máx. |
 
-Todos os 24 tópicos são interpretáveis e tematicamente coerentes com o contexto eleitoral 2022 (o mesmo veredito qualitativo do Folha §18 — nenhum tópico-lixo).
+Todos os 24 tópicos são interpretáveis e tematicamente coerentes com o contexto eleitoral 2022 (o mesmo veredito qualitativo do Folha: nenhum tópico-lixo).
 
 ### Macro-temas (K=10, `bertopic_macro_k_sweep.csv`/`bertopic_macro_temas.csv`)
 
 | Macro | Sub-tópicos | Docs | Tema dominante |
 |---|---|---|---|
-| 9 | T0,T3,T4,T5,T6,T8,T9 (7) | 2.658 | Bolsonarismo/pró-Bolsonaro difuso (debate, STF, Lula, futebol) — **grab-bag**, ver abaixo |
+| 9 | T0,T3,T4,T5,T6,T8,T9 (7) | 2.658 | Bolsonarismo/pró-Bolsonaro difuso (debate, STF, Lula, futebol): grab-bag |
 | 10 | T1,T12,T14,T21,T22 (5) | 981 | Votação/eleição de Lula e desdobramentos |
 | 5 | T2,T7,T18 (3) | 889 | Vandalismo, bloqueios e atos golpistas |
 | 1 | T10,T15 (2) | 298 | Crise fiscal/orçamentária (narrativa bolsonarista) |
-| 8 | T19,T20 (2) | 110 | Memes/multas — miscelânea |
+| 8 | T19,T20 (2) | 110 | Memes/multas: miscelânea |
 | 2 | T11 (1) | 157 | Bolsistas Capes |
 | 3 | T16 (1) | 120 | Orçamento secreto |
 | 4 | T17 (1) | 104 | Multa eleitoral ao PL |
@@ -710,43 +710,43 @@ Todos os 24 tópicos são interpretáveis e tematicamente coerentes com o contex
 
 | Tópico/Macro | Observação | Natureza |
 |---|---|---|
-| T0 (838 docs) | Maior tópico e **menos exclusivo** (0.472, bem abaixo do 2º pior, T16=0.627) — mistura torcida bolsonarista, ataques à imprensa e memes num só cluster | Estrutural (`leaf` ainda deixa um cluster denso central absorver variações de discurso pró-Bolsonaro genérico) |
-| Macro 9 (7 sub-tópicos, 2.658 docs, 30% do corpus) | Agrupa T0/T3/T4/T5/T6/T8/T9 — temas tão diversos quanto "debate na Band" e "Bolsonaro no Catar" acabam no mesmo macro-grupo | Catch-all análogo ao "Macro 2" do Folha (§11, §18) — mesma limitação metodológica do agrupamento hierárquico de tópicos vetorialmente próximos |
-| Keywords com tokens de emoji (`coração_vermelho`, `rosto_chorando_de_rir`, `rosto_de_palhaço`) | Aparecem como keywords de pleno direito, não como ruído | Esperado e correto — tweets não passam por lematização (§9); emojis demojizados carregam sinal semântico real (T20 é literalmente sobre isso) |
-| T20 "Coração Vermelho e Memes Políticos" (46 docs) | Cluster dominado por variações de emojis de coração | É um tópico genuíno de "reação emotiva/meme", não resíduo — mas de baixa densidade lexical para nomeação LLM |
-| Hashtags/handles como keywords (`debatenaband`, `ladraonojn`, `stfvergonhamundial`) | Presentes em T5, T6, T8, T16 | Esperado para tweets — hashtags carregam a própria semântica do evento, ao contrário de resíduo HTML (caso do Folha T22) |
+| T0 (838 docs) | Maior tópico e **menos exclusivo** (0.472, bem abaixo do 2º pior, T16=0.627): mistura torcida bolsonarista, ataques à imprensa e memes num só cluster | Estrutural (`leaf` ainda deixa um cluster denso central absorver variações de discurso pró-Bolsonaro genérico) |
+| Macro 9 (7 sub-tópicos, 2.658 docs, 30% do corpus) | Agrupa T0/T3/T4/T5/T6/T8/T9: temas tão diversos quanto "debate na Band" e "Bolsonaro no Catar" acabam no mesmo macro-grupo | Catch-all análogo ao "Macro 2" do Folha, mesma limitação metodológica do agrupamento hierárquico de tópicos vetorialmente próximos |
+| Keywords com tokens de emoji (`coração_vermelho`, `rosto_chorando_de_rir`, `rosto_de_palhaço`) | Aparecem como keywords de pleno direito, não como ruído | Esperado e correto: tweets não passam por lematização; emojis demojizados carregam sinal semântico real (T20 é literalmente sobre isso) |
+| T20 "Coração Vermelho e Memes Políticos" (46 docs) | Cluster dominado por variações de emojis de coração | É um tópico real de "reação emotiva/meme", não resíduo, mas de baixa densidade lexical para nomeação LLM |
+| Hashtags/handles como keywords (`debatenaband`, `ladraonojn`, `stfvergonhamundial`) | Presentes em T5, T6, T8, T16 | Esperado para tweets: hashtags carregam a própria semântica do evento, ao contrário de resíduo HTML (caso do Folha T22) |
 
-Comparado ao baseline (`230717`), não há tópicos redundantes visíveis na matriz de similaridade de cosseno (par mais próximo: T10↔T15, sim=0.285 — bem abaixo do limiar de fusão usual de ~0.5), sugerindo que a granularidade `reduce_topics_nr=25` está bem calibrada para este corpus.
+Comparado ao baseline (`230717`), não há tópicos redundantes visíveis na matriz de similaridade de cosseno (par mais próximo: T10↔T15, sim=0.285, bem abaixo do limiar de fusão usual de ~0.5), sugerindo que a granularidade `reduce_topics_nr=25` está bem calibrada para este corpus.
 
 ### Comparação síntese com a Folha (`PIPELINE_BERTOPIC_FOLHA.md §18`, run `folha_20260628_221412`)
 
 | Métrica | Folha | Tweets (calibrado) | Leitura |
 |---|---|---|---|
 | K tópicos | 24 | 24 | Coincidência de critério (`reduce_topics_nr=25`→K=24 em ambos), não de granularidade real: 24 tópicos para ~50k artigos (Folha) é muito mais grosso que 24 para 8.811 tweets |
-| outlier_post | 21.7% | **37.6%** | Tweets muito pior — reduce_outliers não recalibrado (ver acima) |
+| outlier_post | 21.7% | **37.6%** | Tweets muito pior: reduce_outliers não recalibrado |
 | Cobertura | 78.3% | **62.4%** | Idem |
-| C_v @ top-20 | 0.549 | **0.682** | Tweets mais coerente no mesmo `top_n` — corpus eleitoral tem universo temático mais estreito (poucos temas reais) vs. editorias heterogêneas da Folha |
-| Topic Diversity @ top-20 | 0.810 | 0.913 | Tweets mais diverso — menos redundância entre tópicos |
-| Exclusividade (c-TF-IDF, `top_n=20`) | 0.486 | 0.795 | Tweets bem mais exclusivo — vocabulário de hashtags/gírias específicas gera fronteiras lexicais mais nítidas que o vocabulário jornalístico genérico da Folha |
+| C_v @ top-20 | 0.549 | **0.682** | Tweets mais coerente no mesmo `top_n`: corpus eleitoral tem universo temático mais estreito (poucos temas reais) vs. editorias heterogêneas da Folha |
+| Topic Diversity @ top-20 | 0.810 | 0.913 | Tweets mais diverso: menos redundância entre tópicos |
+| Exclusividade (c-TF-IDF, `top_n=20`) | 0.486 | 0.795 | Tweets bem mais exclusivo: vocabulário de hashtags/gírias específicas gera fronteiras lexicais mais nítidas que o vocabulário jornalístico genérico da Folha |
 | Coerência Semântica | 0.654 | 0.660 | Praticamente empatado |
-| FREX | ⚠ não reportar (bug) | ⚠ não reportar (bug) | Confirmado em ambos os corpora — ver nota acima |
+| FREX | ⚠ não reportar (bug) | ⚠ não reportar (bug) | Confirmado em ambos os corpora |
 
-**Leitura geral:** a calibração estrutural específica por corpus (§10) valeu a pena — sem ela, os tweets herdariam cegamente `eom`/`mcs=8` da Folha e teriam métricas piores em quase todas as dimensões. O ponto fraco remanescente era exclusivamente o outlier rate, resolvido no §18.
+**Leitura geral:** a calibração estrutural específica por corpus valeu a pena: sem ela, os tweets herdariam cegamente `eom`/`mcs=8` da Folha e teriam métricas piores em quase todas as dimensões. O ponto fraco remanescente era exclusivamente o outlier rate, resolvido na recalibração seguinte.
 
 ### Estabilidade
 
-`Estabilidade Jaccard: N/A (< 2 seeds)` — `param_sweep_seeds=[42]` no sweep estrutural (§12) e sem seed alternativo no run de produção. Mesma limitação metodológica aceita no Folha; validação formal de robustez fica como item 3 do §16.
+`Estabilidade Jaccard: N/A (< 2 seeds)`: `param_sweep_seeds=[42]` no sweep estrutural e sem seed alternativo no run de produção. Mesma limitação metodológica aceita no Folha; validação formal de robustez fica como próximo passo opcional.
 
 ---
 
 ## 18. Recalibração de reduce_outliers e Resultado Definitivo (`tweets_bre2022_20260703_101639`)
 
-> Fecha a pendência item 2 do §16: os sweeps de estratégia/threshold do `reduce_outliers` (§13) rodaram sob a estrutura antiga (`nn=10/mcs=8/eom`); com a estrutura calibrada em produção desde 2026-07-01 (§17), o `threshold=0,15` herdado da Folha vinha reatribuindo só 9,6% dos outliers, deixando 37,6% de docs sem tópico. Esta seção documenta o re-sweep sob a estrutura correta e o run de produção definitivo.
+> Fecha a pendência de recalibração do `reduce_outliers`: os sweeps de estratégia/threshold rodaram sob a estrutura antiga (`nn=10/mcs=8/eom`); com a estrutura calibrada em produção desde 2026-07-01, o `threshold=0,15` herdado da Folha vinha reatribuindo só 9,6% dos outliers, deixando 37,6% de docs sem tópico. Esta seção documenta o re-sweep sob a estrutura correta e o run de produção definitivo.
 
 ### Sequência executada (2026-07-03)
 
-1. `evaluation.run_outlier_sweep` e `evaluation.run_threshold_sweep` religados em `params.yaml` (`run_param_sweep` continuou `false` — o grid estrutural de 108 combos do §12 não precisa ser refeito).
-2. Run All → sweeps executados sob `nn=15/mcs=30/leaf` (via `bertopic_overrides`, wiring já corrigido desde §16): run `tweets_bre2022_20260703_094835`, ~7 min para os dois sweeps.
+1. `evaluation.run_outlier_sweep` e `evaluation.run_threshold_sweep` religados em `params.yaml` (`run_param_sweep` continuou `false`: o grid estrutural de 108 combos não precisa ser refeito).
+2. Run All → sweeps executados sob `nn=15/mcs=30/leaf` (via `bertopic_overrides`, wiring já corrigido): run `tweets_bre2022_20260703_094835`, ~7 min para os dois sweeps.
 3. Escolha de configuração a partir dos CSVs brutos (abaixo).
 4. `bertopic_overrides.tweets_bre2022.reduce_outliers.threshold` atualizado para `0.05`; os 2 flags de sweep desligados de volta.
 5. Novo Run All de produção → run `tweets_bre2022_20260703_101639`, ~20 min.
@@ -761,11 +761,11 @@ Comparado ao baseline (`230717`), não há tópicos redundantes visíveis na mat
 | probabilities | 25 | 41,57% | 0,458 | 0,856 | 0,631 | 0,981 |
 | embeddings | 25 | 41,57% | 0,420 | 0,856 | 0,650 | 0,981 |
 
-`c-tf-idf` continua o melhor mecanismo mesmo sob a estrutura nova — mesmo padrão do §13.1 e do Folha (`PIPELINE_BERTOPIC_FOLHA.md §9`): decidir por similaridade vocabular é mais estável que distância no espaço de embeddings ou probabilidade soft do HDBSCAN.
+`c-tf-idf` continua o melhor mecanismo mesmo sob a estrutura nova, mesmo padrão do sweep anterior e do Folha (`PIPELINE_BERTOPIC_FOLHA.md`): decidir por similaridade vocabular é mais estável que distância no espaço de embeddings ou probabilidade soft do HDBSCAN.
 
 ### 18.2 Sweep de threshold (`c-tf-idf` fixo) — composite recalculado
 
-Composite = média normalizada (min-max) de C_v + Diversity + Exclusividade + Cobertura, mesmo método de `PIPELINE_BERTOPIC_FOLHA.md §12.2`:
+Composite = média normalizada (min-max) de C_v + Diversity + Exclusividade + Cobertura, mesmo método de `PIPELINE_BERTOPIC_FOLHA.md`:
 
 | Threshold | outlier_post | Cobertura | C_v | Diversity | Exclus | Composite |
 |---|---|---|---|---|---|---|
@@ -776,7 +776,7 @@ Composite = média normalizada (min-max) de C_v + Diversity + Exclusividade + Co
 | 0,20 | 39,7% | 60,3% | 0,686 | 0,910 | 0,793 | 0,700 |
 | 0,30 | 41,1% | 58,9% | 0,696 | 0,915 | 0,794 | 0,727 |
 
-**Por que `threshold=0,05` e não `0,15`?** Sob a estrutura nova (clusters `leaf`/`mcs=30` maiores e mais densos), os outliers ficam vocabularmente muito mais próximos dos tópicos vizinhos do que sob a estrutura antiga — um threshold baixo já captura a maioria das reatribuições corretas. `0,05` recupera **+21,1pp de cobertura** vs. `0,15` (83,5% vs 62,4%) com C_v praticamente igual (0,679 vs 0,682, Δ=−0,003) e Diversity/Exclus ligeiramente melhores. É o oposto do padrão observado na Folha, onde threshold baixo derrubava C_v ~15% — reforça que a curva de similaridade c-TF-IDF depende inteiramente da geometria dos clusters upstream (§13, ressalva já registrada), não é uma constante do algoritmo.
+**Por que `threshold=0,05` e não `0,15`?** Sob a estrutura nova (clusters `leaf`/`mcs=30` maiores e mais densos), os outliers ficam vocabularmente muito mais próximos dos tópicos vizinhos do que sob a estrutura antiga: um threshold baixo já captura a maioria das reatribuições corretas. `0,05` recupera **+21,1pp de cobertura** vs. `0,15` (83,5% vs 62,4%) com C_v praticamente igual (0,679 vs 0,682, Δ=−0,003) e Diversity/Exclus ligeiramente melhores. É o oposto do padrão observado na Folha, onde threshold baixo derrubava C_v ~15%: reforça que a curva de similaridade c-TF-IDF depende inteiramente da geometria dos clusters upstream (ressalva já registrada), não é uma constante do algoritmo.
 
 ### 18.3 Run de produção definitivo — antes vs. depois da recalibração
 
@@ -793,12 +793,12 @@ Comparação `tweets_bre2022_20260701_201916` (baseline calibrado, `threshold=0,
 | Coerência Semântica | 0,660 | 0,656 | −0,004 |
 | FREX | 0,990 | 0,986 | −0,004 (bug já conhecido, ambos inválidos p/ reportar) |
 
-**Confirma exatamente a previsão do sweep** (§18.2): ganho grande de cobertura, custo desprezível em qualidade. Os 24 tópicos permanecem os mesmos temas eleitorais interpretáveis; T0 ("Bolsonaristas comemoram vitória") continua o menos exclusivo (0,459, antes 0,472) e cresce de 838 para 1.089 docs — esperado, é o catch-all que absorve parte dos outliers reatribuídos pelo threshold mais permissivo. Nenhum tópico novo de ruído surgiu; macro-temas (`bertopic_macro_temas.csv`) mantêm a mesma estrutura de 10 grupos do §17, com o mesmo catch-all documentado (Macro 5/9 concentrando temas pró/contra-Bolsonaro difusos).
+Confirma a previsão do sweep: ganho grande de cobertura, custo desprezível em qualidade. Os 24 tópicos permanecem os mesmos temas eleitorais interpretáveis; T0 ("Bolsonaristas comemoram vitória") continua o menos exclusivo (0,459, antes 0,472) e cresce de 838 para 1.089 docs (esperado: é o catch-all que absorve parte dos outliers reatribuídos pelo threshold mais permissivo). Nenhum tópico novo de ruído surgiu; macro-temas (`bertopic_macro_temas.csv`) mantêm a mesma estrutura de 10 grupos do run anterior, com o mesmo catch-all documentado (Macro 5/9 concentrando temas pró/contra-Bolsonaro difusos).
 
-> **`C_v @ top-10` continua `NaN`** neste run — mesmo bug do §11/§17 (bigramas 100% fora do dicionário unigrama gensim na célula principal de robustez, fora do `try/except` que já protege os 3 sweeps). Não bloqueia a leitura em top-20 (valor reportável), mas seguiria valendo aplicar o mesmo guard na célula `bertopic_robustness_topn`.
+> **`C_v @ top-10` continua `NaN`** neste run: mesmo bug já documentado (bigramas 100% fora do dicionário unigrama gensim na célula principal de robustez, fora do `try/except` que já protege os 3 sweeps). Não bloqueia a leitura em top-20 (valor reportável), mas seguiria valendo aplicar o mesmo guard na célula `bertopic_robustness_topn`.
 
 ### Conclusão da recalibração
 
-A pendência do §16 item 2 está **encerrada**. A configuração final de `reduce_outliers` para os tweets diverge da Folha tanto na estratégia de decisão (`c-tf-idf` em ambos, coincidência) quanto no threshold (`0,05` tweets vs. `0,15` Folha) — mais uma confirmação de que a calibração por corpus (§10) precisa se estender a **todo** hiperparâmetro sensível à estrutura, não só a UMAP/HDBSCAN.
+A pendência de recalibração está **encerrada**. A configuração final de `reduce_outliers` para os tweets diverge da Folha tanto na estratégia de decisão (`c-tf-idf` em ambos, coincidência) quanto no threshold (`0,05` tweets vs. `0,15` Folha): mais uma confirmação de que a calibração por corpus precisa se estender a **todo** hiperparâmetro sensível à estrutura, não só a UMAP/HDBSCAN.
 
 ---

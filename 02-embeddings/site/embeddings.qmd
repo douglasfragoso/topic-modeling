@@ -21,16 +21,3 @@ A transferência entre módulos segue o esquema **"latest-wins"**: o módulo 03 
 cópia do `.npy`, ele resolve automaticamente a versão mais recente do output do 02 via
 `resolve_latest_dir()`, com rastreabilidade — cada run do 03 imprime e registra qual `Versão
 dos embeddings` foi de fato utilizada.
-
-## Projeções UMAP
-
-Redução dimensional 2D só para inspeção visual (o BERTopic usa UMAP em 5D internamente — esta
-projeção é exclusivamente ilustrativa). Clique para ampliar.
-
-::: {layout-ncol=2}
-
-![Projeção UMAP 2D dos embeddings — Folha](../data/output/folha/folha_20260628_190039/embeddings_umap.png)
-
-![Projeção UMAP 2D dos embeddings — Tweets BR 2022](../data/output/tweets_bre2022/tweets_bre2022_20260629_220920/embeddings_umap.png)
-
-:::

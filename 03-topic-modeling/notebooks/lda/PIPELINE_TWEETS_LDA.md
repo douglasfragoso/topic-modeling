@@ -1,9 +1,9 @@
 # Tweets BR 2022 — Documentação do Corpus e Estratégia de Amostragem
 
-> **Corpus:** Tweets eleições presidenciais Brasil 2022 — PT-BR, textos curtos  
+> **Corpus:** Tweets eleições presidenciais Brasil 2022, PT-BR, textos curtos  
 > **Notebooks:** `lda/02_lda_tweets_bre2022.ipynb` · `bertopic/01_bertopic_tweets_bre2022.ipynb`  
 > **Configuração:** `01-preprocessing/configs/params.yaml` → corpus `tweets_bre2022`  
-> **Última revisão:** 2026-07-01 — run de produção do LDA concluído (`tweets_bre2022_20260701_214134`), K=20 via grid search, resultados analisados no §13
+> **Última revisão:** 2026-07-01: run de produção do LDA concluído (`tweets_bre2022_20260701_214134`), K=20 via grid search, resultados analisados neste documento
 
 ---
 
@@ -29,7 +29,7 @@
 
 ## 1. Origem do dataset
 
-**Fonte:** Zenodo 14834749 — *Brazilian Elections 2022 Twitter Dataset*  
+**Fonte:** Zenodo 14834749: *Brazilian Elections 2022 Twitter Dataset*  
 **Dataset original:** ~7 milhões de tweets coletados durante o período eleitoral brasileiro de 2022  
 **Amostra disponível localmente:** 200.000 tweets (`data/raw/tweets_bre2022/tweets_bre2022.csv`, 163 MB)
 
@@ -55,7 +55,7 @@ Distribuição nos 200k tweets brutos:
 | Mês | Tweets brutos | % do total válido |
 |---|---|---|
 | 2022-08 | 29.489 | 15,5% |
-| **2022-09** | **0** | **0% — AUSENTE** |
+| **2022-09** | **0** | **0%: AUSENTE** |
 | 2022-10 | 21.690 | 11,4% |
 | 2022-11 | 64.940 | 34,1% |
 | 2022-12 | 74.372 | 39,1% |
@@ -84,7 +84,7 @@ Produzir um corpus balanceado de ~10k tweets para topic modeling, com representa
 
 | Mês | Evento eleitoral |
 |---|---|
-| 2022-08 | Campanha presidencial — início oficial (16/08) |
+| 2022-08 | Campanha presidencial: início oficial (16/08) |
 | 2022-10 | 1º turno (02/10) e 2º turno (30/10) |
 | 2022-11 | Pós-eleição, contestações e transição |
 | 2022-12 | Acampamentos pró-golpe, posse prevista |
@@ -102,7 +102,7 @@ A primeira tentativa usou `n_per_category=2000`, resultando em apenas **4.240 tw
 
 ### Solução: sobre-amostragem no pré-processamento
 
-Para compensar o atrito, `n_per_category` foi aumentado para **5.000** — valor que alimenta o pipeline com mais tweets brutos antes dos filtros, sem risco de esgotar nenhum mês (o menor pool, outubro, tem 21.690 disponíveis):
+Para compensar o atrito, `n_per_category` foi aumentado para **5.000**, valor que alimenta o pipeline com mais tweets brutos antes dos filtros, sem risco de esgotar nenhum mês (o menor pool, outubro, tem 21.690 disponíveis):
 
 | Mês | `n=5.000` amostrados | Sobreviveram | Taxa de retenção |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Para compensar o atrito, `n_per_category` foi aumentado para **5.000** — valor
 | 2022-11 | 5.000 | 2.070 | 41,4% |
 | 2022-12 | 5.000 | 2.739 | 54,8% |
 
-> Outubro tem retenção consistentemente baixa (~28–34%) mesmo com mais amostras. Isso indica que os tweets de outubro têm alta proporção de retweets e/ou texto não-português detectado pelo `langdetect` — possivelmente reflexo do pico de engajamento (período de votação gera muito retweet de conteúdo institucional).
+> Outubro tem retenção consistentemente baixa (~28–34%) mesmo com mais amostras. Isso indica que os tweets de outubro têm alta proporção de retweets e/ou texto não-português detectado pelo `langdetect`, possivelmente reflexo do pico de engajamento (período de votação gera muito retweet de conteúdo institucional).
 
 ---
 
@@ -175,7 +175,7 @@ corpus_limpo.csv  →  8.811 tweets
 | 2022-12 | 2.739 | 31,1% | 26,1 | 24 |
 | **Total** | **8.811** | | **22,8 média** | **19 mediana** |
 
-> Outubro está sub-representado (15,7% vs ~25% esperado em distribuição uniforme). Isso é estrutural — reflexo do alto atrito desse mês no pré-processamento, não de viés na amostragem.
+> Outubro está sub-representado (15,7% vs ~25% esperado em distribuição uniforme). Isso é estrutural: reflexo do alto atrito desse mês no pré-processamento, não de viés na amostragem.
 
 ### Estatísticas de comprimento (palavras por tweet)
 
@@ -211,7 +211,7 @@ Distribuição característica de textos curtos: mediana de 19 palavras vs ~300 
 **BERTopic:**
 - `min_cluster_size` menor (textos curtos formam clusters menores)
 - `min_samples` menor (reduz outliers, que são especialmente altos em textos curtos)
-- `reduce_outliers` pode precisar de sweep específico — parâmetros ótimos da Folha não generalizam diretamente
+- `reduce_outliers` pode precisar de sweep específico: parâmetros ótimos da Folha não generalizam diretamente
 
 **LDA:**
 - `filter_extremes` com `no_below` provavelmente menor que 5 (corpus menor, vocab mais restrito)
@@ -251,12 +251,12 @@ tweets_bre2022:
   date_column: data
 ```
 
-> Nota (2026-07-01): esse segundo bloco estava marcado como "a preencher" numa revisão anterior deste doc — já está preenchido e em uso (ver `03-topic-modeling/configs/params.yaml`); o LDA não tem um mecanismo de override por corpus análogo ao `bertopic_overrides` do BERTopic (`PIPELINE_TWEETS_BERTOPIC.md §10`) porque não há UMAP/HDBSCAN para calibrar — os únicos hiperparâmetros do LDA (K, alpha, eta) já são resolvidos por grid search **por corpus** nas células do próprio notebook (§10-11), sem necessidade de bifurcação no `params.yaml`.
+> Nota (2026-07-01): esse segundo bloco estava marcado como "a preencher" numa revisão anterior deste doc. Já está preenchido e em uso (`03-topic-modeling/configs/params.yaml`); o LDA não tem um mecanismo de override por corpus análogo ao `bertopic_overrides` do BERTopic (`PIPELINE_TWEETS_BERTOPIC.md`) porque não há UMAP/HDBSCAN para calibrar: os únicos hiperparâmetros do LDA (K, alpha, eta) já são resolvidos por grid search por corpus nas células do próprio notebook, sem necessidade de bifurcação no `params.yaml`.
 ---
 
 ## 9. Lematização e vocabulário
 
-Mesma função `lemmatize_corpus` (spaCy `pt_core_news_lg`, single-process) usada pela Folha, mas o resultado é bem mais enxuto — esperado para textos curtos:
+Mesma função `lemmatize_corpus` (spaCy `pt_core_news_lg`, single-process) usada pela Folha, mas o resultado é bem mais enxuto, o esperado para textos curtos:
 
 | Métrica | Tweets | Folha (referência) |
 |---|---|---|
@@ -266,13 +266,13 @@ Mesma função `lemmatize_corpus` (spaCy `pt_core_news_lg`, single-process) usad
 | Tokens únicos/doc (média) | 10,4 | — |
 | Tokens únicos/doc no BoW (média) | 8,8 | — |
 
-O vocabulário de 2.617 palavras para 8.811 tweets é compatível com a expectativa do §7 ("vocabulário mais enxuto por `filter_extremes`") — textos curtos convergem rápido para um vocabulário compacto e repetitivo (hashtags, nomes próprios, gírias eleitorais).
+O vocabulário de 2.617 palavras para 8.811 tweets é compatível com a expectativa registrada na Seção 7 ("vocabulário mais enxuto por `filter_extremes`"): textos curtos convergem rápido para um vocabulário compacto e repetitivo (hashtags, nomes próprios, gírias eleitorais).
 
 ---
 
 ## 10. Seleção de K — grid search C_v
 
-Grid `K ∈ [3, 5, 7, 8, 10, 12, 15, 20, 25, 30]`, `passes=20`, seed=42 — mesmo procedimento da Folha (`PIPELINE_LDA_FOLHA.md §5`). Primeira execução bem-sucedida para este corpus: sem cache prévio, rodou os 10 valores por completo (~13min).
+Grid `K ∈ [3, 5, 7, 8, 10, 12, 15, 20, 25, 30]`, `passes=20`, seed=42, mesmo procedimento da Folha (`PIPELINE_LDA_FOLHA.md`). Primeira execução bem-sucedida para este corpus: sem cache prévio, rodou os 10 valores por completo (~13min).
 
 | K | C_v | Perplexidade |
 |---|---|---|
@@ -287,15 +287,15 @@ Grid `K ∈ [3, 5, 7, 8, 10, 12, 15, 20, 25, 30]`, `passes=20`, seed=42 — mesm
 | 25 | 0,416 | 1.111 |
 | 30 | 0,397 | 1.180 |
 
-**K=20 é um pico interior genuíno** (cai para 25 e 30, não é artefato de borda do range testado) — mas contraria a expectativa registrada no §7 ("K provavelmente menor que 20... corpus focado numa eleição"). Na prática, o corpus eleitoral parece ter granularidade temática comparável à da Folha nesse critério (que também converge em K=20), possivelmente porque a polarização gera múltiplos sub-discursos específicos (STF, orçamento secreto, caminhoneiros, Capes, etc. — ver tabela de tópicos no §13) em vez de um punhado de macro-temas.
+K=20 é um pico interior (cai para 25 e 30, não é artefato de borda do range testado), mas contraria a expectativa registrada na Seção 7 ("K provavelmente menor que 20... corpus focado numa eleição"). Na prática, o corpus eleitoral parece ter granularidade temática comparável à da Folha nesse critério (que também converge em K=20), possivelmente porque a polarização gera múltiplos sub-discursos específicos (STF, orçamento secreto, caminhoneiros, Capes, etc.) em vez de um punhado de macro-temas.
 
-Perplexidade cresce monotonicamente com K (esperado — mais tópicos = mais parâmetros = menor perplexidade *in-sample* seria o esperado, mas aqui sobe; é a métrica secundária, C_v é a que direciona a escolha, mesma convenção da Folha).
+Perplexidade cresce monotonicamente com K (esperado: mais tópicos = mais parâmetros = menor perplexidade *in-sample* seria o esperado, mas aqui sobe; é a métrica secundária, C_v é a que direciona a escolha, mesma convenção da Folha).
 
 ---
 
 ## 11. Grid alpha × eta e treino final
 
-Grid `alpha ∈ [symmetric, asymmetric, 0.1, 0.5, 0.01]` × `eta ∈ [None, 0.01, 0.1]` (15 combos), `passes=10`, K=20 fixo. Cache já existia (`lda_alpha_eta_grid.csv`, de uma execução anterior que não chegou a terminar por causa dos bugs do §15) e foi reaproveitado sem recomputar:
+Grid `alpha ∈ [symmetric, asymmetric, 0.1, 0.5, 0.01]` × `eta ∈ [None, 0.01, 0.1]` (15 combos), `passes=10`, K=20 fixo. Cache já existia (`lda_alpha_eta_grid.csv`, de uma execução anterior que não chegou a terminar por causa de bugs corrigidos depois) e foi reaproveitado sem recomputar:
 
 | alpha | eta | C_v | Perplexidade |
 |---|---|---|---|
@@ -315,29 +315,29 @@ Grid `alpha ∈ [symmetric, asymmetric, 0.1, 0.5, 0.01]` × `eta ∈ [None, 0.01
 | asymmetric | 0.01 | 0,3547 | 1.635 |
 | asymmetric | None | 0,3498 | 1.254 |
 
-**Escolhido: `alpha=0.1, eta=None`** (C_v mais alto do grid). Nota: os valores de C_v deste grid (~0,35-0,39) são mais baixos que o pico do grid de K (0,4297) porque rodam com `passes=10` (exploratório) em vez de `passes=20` (produção) — mesma convenção de custo/benefício já usada na Folha.
+**Escolhido: `alpha=0.1, eta=None`** (C_v mais alto do grid). Nota: os valores de C_v deste grid (~0,35-0,39) são mais baixos que o pico do grid de K (0,4297) porque rodam com `passes=10` (exploratório) em vez de `passes=20` (produção), mesma convenção de custo/benefício já usada na Folha.
 
-**Treino final:** `K=20, alpha=0.1, eta=None, passes=20` — 27s.
+**Treino final:** `K=20, alpha=0.1, eta=None, passes=20` (27s).
 
 ---
 
 ## 12. Nomeação de tópicos via LLM
 
-Mesmo mecanismo da Folha (`name_all_topics`, modelo em `params.yaml > llm.model`): **`gemma2:2b-instruct-q4_K_M`**, 20 tópicos nomeados em 63s (~3s/tópico — bem mais rápido que os ~9s/tópico estimados no comentário do notebook, provavelmente por keywords mais curtas/repetitivas do que artigos longos).
+Mesmo mecanismo da Folha (`name_all_topics`, modelo em `params.yaml > llm.model`): **`gemma2:2b-instruct-q4_K_M`**, 20 tópicos nomeados em 63s (~3s/tópico, bem mais rápido que os ~9s/tópico estimados no comentário do notebook, provavelmente por keywords mais curtas/repetitivas do que artigos longos).
 
 ---
 
 ## 13. Resultados da Rodada de Produção (`tweets_bre2022_20260701_214134`)
 
-> Primeiro run do LDA a rodar do início ao fim sem erros para este corpus — as duas tentativas anteriores (`tweets_bre2022_20260701_204329`/`213822`) travaram nos bugs de ordem de células e do caso single-seed, ambos corrigidos (ver §15). Corpus `tweets_bre2022_20260629_215159`.
+> Primeiro run do LDA a rodar do início ao fim sem erros para este corpus: as duas tentativas anteriores (`tweets_bre2022_20260701_204329`/`213822`) travaram nos bugs de ordem de células e do caso single-seed, ambos corrigidos. Corpus `tweets_bre2022_20260629_215159`.
 
 ### Configuração final aplicada
 
 | Parâmetro | Valor | Evidência |
 |---|---|---|
-| K | **20** | §10 — pico C_v (0,4297), interior ao range testado |
-| alpha | **0.1** | §11 — melhor C_v (0,3883) no grid alpha×eta |
-| eta | **None** | §11 — idem |
+| K | **20** | pico C_v (0,4297), interior ao range testado |
+| alpha | **0.1** | melhor C_v (0,3883) no grid alpha×eta |
+| eta | **None** | idem |
 | passes (treino final) | 20 | fixo, mesma convenção da Folha |
 
 ### Métricas
@@ -348,8 +348,8 @@ Mesmo mecanismo da Folha (`name_all_topics`, modelo em `params.yaml > llm.model`
 | Exclusividade | 0,817 |
 | Topic Diversity (Dieng) | 0,71 |
 | Diversity entropy (θ) | 0,994 |
-| Outliers | **0%** — LDA sempre atribui um tópico dominante (θ nunca é totalmente uniforme na prática) |
-| Estabilidade Jaccard | N/A — `stability_seeds=[42]` = mesmo valor do `seed` global, desativada por design (§15) |
+| Outliers | **0%**: LDA sempre atribui um tópico dominante (θ nunca é totalmente uniforme na prática) |
+| Estabilidade Jaccard | N/A: `stability_seeds=[42]` = mesmo valor do `seed` global, desativada por design |
 
 ### 20 tópicos produzidos
 
@@ -376,41 +376,41 @@ Mesmo mecanismo da Folha (`name_all_topics`, modelo em `params.yaml > llm.model`
 | T18 | Globolixo e Bolsonaro | globolixo, bolsonaronojn, secreto, orçamento, presidente | 729 | 8,3% |
 | T19 | Bolsonaro e Catar | bolsonaro, eduardo, catar, ladrão, brasil | 577 | 6,5% |
 
-Distribuição bem mais equilibrada que o BERTopic (§14) — do menor (T7, 3,0%) ao maior (T18, 8,3%), sem nenhum tópico grab-bag dominante como o T0 do BERTopic (9,5% e exclusividade muito abaixo da média).
+Distribuição bem mais equilibrada que o BERTopic: do menor (T7, 3,0%) ao maior (T18, 8,3%), sem nenhum tópico grab-bag dominante como o T0 do BERTopic (9,5% e exclusividade muito abaixo da média).
 
 ### Qualidade dos tópicos — pontos de atenção
 
 | Tópico | Observação | Natureza |
 |---|---|---|
-| **T9 e T13 ⚠** | Ambos nomeados **"Lula e Bolsonaro"** pelo LLM | Keywords são de fato diferentes (T9: `vencer/amor/ódio` — tom emocional; T13: `ficar/querer/roubar` — tom acusatório), mas o nome genérico não captura a diferença. Provável limitação de granularidade da nomeação (LLM convergiu pro rótulo mais óbvio dado que ambos compartilham `lula/bolsonaro/pra/presidente`) — recomenda-se revisão manual antes de citar esses dois tópicos separadamente na dissertação |
-| T13 | Keywords incluem `tar` (provável artefato de lematização de "estar/tá") | Ruído de lematização em texto informal — mesma classe de problema já esperada em textos curtos (§7) |
+| **T9 e T13 ⚠** | Ambos nomeados **"Lula e Bolsonaro"** pelo LLM | Keywords são de fato diferentes (T9: `vencer/amor/ódio`, tom emocional; T13: `ficar/querer/roubar`, tom acusatório), mas o nome genérico não captura a diferença. Provável limitação de granularidade da nomeação (LLM convergiu pro rótulo mais óbvio dado que ambos compartilham `lula/bolsonaro/pra/presidente`). Recomenda-se revisão manual antes de citar esses dois tópicos separadamente na dissertação |
+| T13 | Keywords incluem `tar` (provável artefato de lematização de "estar/tá") | Ruído de lematização em texto informal, mesma classe de problema já esperada em textos curtos |
 | T2/T16 | Ambos citam `alvorada`/`palácio`/`brasília` | Tematicamente próximos (cobertura de Brasília) mas LLM diferenciou corretamente (T2 = residência oficial; T16 = prisão/polícia) |
 
-Nenhum tópico "morto" (sem massa de probabilidade) — K=20 não fragmentou o vocabulário esparso a ponto de gerar tópicos degenerados.
+Nenhum tópico "morto" (sem massa de probabilidade): K=20 não fragmentou o vocabulário esparso a ponto de gerar tópicos degenerados.
 
 ---
 
 ## 14. Comparação com Folha e com BERTopic (tweets)
 
-### Vs. Folha (`PIPELINE_LDA_FOLHA.md §13`, ambos K=20)
+### Vs. Folha (`PIPELINE_LDA_FOLHA.md`, ambos K=20)
 
 | Métrica | Folha | Tweets | Leitura |
 |---|---|---|---|
-| C_v (recomputado) | 0,657 | **0,527** | Folha mais coerente — inverso do observado no BERTopic (onde tweets superava a Folha); vocabulário jornalístico da Folha parece se beneficiar mais do BoW que o vocabulário de hashtags/gírias dos tweets |
-| Exclusividade | 0,457 | **0,817** | Tweets bem mais exclusivo — vocabulário eleitoral específico gera fronteiras lexicais mais nítidas |
+| C_v (recomputado) | 0,657 | **0,527** | Folha mais coerente, inverso do observado no BERTopic (onde tweets superava a Folha); vocabulário jornalístico da Folha parece se beneficiar mais do BoW que o vocabulário de hashtags/gírias dos tweets |
+| Exclusividade | 0,457 | **0,817** | Tweets bem mais exclusivo: vocabulário eleitoral específico gera fronteiras lexicais mais nítidas |
 | Topic Diversity (Dieng) | 0,770 | 0,71 | Folha um pouco mais diverso |
-| Outliers | 0% | 0% | LDA nunca deixa doc sem tópico em nenhum dos dois corpora — diferença estrutural central vs. BERTopic |
+| Outliers | 0% | 0% | LDA nunca deixa doc sem tópico em nenhum dos dois corpora, diferença estrutural central vs. BERTopic |
 
-### Vs. BERTopic tweets (`PIPELINE_TWEETS_BERTOPIC.md §17`, run `tweets_bre2022_20260701_201916`, config calibrada)
+### Vs. BERTopic tweets (`PIPELINE_TWEETS_BERTOPIC.md`, run `tweets_bre2022_20260701_201916`, config calibrada)
 
 | Métrica | LDA (K=20) | BERTopic (K=24) | Leitura |
 |---|---|---|---|
-| Coerência (C_v) | 0,527 | 0,682 (top-20 kw) | ⚠ não comparável diretamente — bases de cálculo diferentes (LDA: `coherence_cv_recomputed` sobre keywords do modelo final; BERTopic: `top_n=20` do sweep de robustez). Direção geral (BERTopic mais coerente) é consistente com o padrão já visto na Folha |
-| Exclusividade | 0,817 (word-overlap simples) | 0,795 (c-TF-IDF) | Também não é apples-to-apples — métodos de cálculo distintos; ambos "altos" no seu próprio referencial |
-| Outliers/cobertura | 0% / 100% | 37,6% / 62,4% | Diferença estrutural mais informativa: LDA força atribuição probabilística total, BERTopic permite "sem tópico" via HDBSCAN — trade-off clássico entre as duas famílias de modelo |
+| Coerência (C_v) | 0,527 | 0,682 (top-20 kw) | ⚠ não comparável diretamente: bases de cálculo diferentes (LDA: `coherence_cv_recomputed` sobre keywords do modelo final; BERTopic: `top_n=20` do sweep de robustez). Direção geral (BERTopic mais coerente) é consistente com o padrão já visto na Folha |
+| Exclusividade | 0,817 (word-overlap simples) | 0,795 (c-TF-IDF) | Também não é apples-to-apples: métodos de cálculo distintos; ambos "altos" no seu próprio referencial |
+| Outliers/cobertura | 0% / 100% | 37,6% / 62,4% | Diferença estrutural mais informativa: LDA força atribuição probabilística total, BERTopic permite "sem tópico" via HDBSCAN, trade-off clássico entre as duas famílias de modelo |
 | Distribuição de docs | equilibrada (3,0%-8,3%) | concentrada (T0 sozinho = 9,5% dos docs atribuídos, mais outliers) | LDA distribui a massa de forma mais uniforme entre tópicos |
 
-**Leitura geral:** LDA e BERTopic capturam recortes distintos do mesmo corpus — não dá para dizer que um "venceu" o outro sem fixar a métrica e a base de cálculo. A comparação mais robusta viria de rodar as duas métricas de exclusividade/coerência com a mesma implementação nos dois modelos (pendência, ver §15).
+**Leitura geral:** LDA e BERTopic capturam recortes distintos do mesmo corpus: não dá para dizer que um "venceu" o outro sem fixar a métrica e a base de cálculo. A comparação mais robusta viria de rodar as duas métricas de exclusividade/coerência com a mesma implementação nos dois modelos (pendência).
 
 ---
 
@@ -418,16 +418,16 @@ Nenhum tópico "morto" (sem massa de probabilidade) — K=20 não fragmentou o v
 
 ### Concluído (2026-07-01)
 
-- **Bug de ordem de células (naming antes de visualização):** o notebook tinha "§7 Visualização" antes de "§8 Rotulagem via LLM" — ao contrário do `02_lda_folha.ipynb`, que já corrigiu essa ordem. Cells reordenadas (naming agora vem primeiro), heatmaps phi/cosseno (que dependem de `names`) passaram a funcionar.
+- **Bug de ordem de células (naming antes de visualização):** o notebook tinha "§7 Visualização" antes de "§8 Rotulagem via LLM", ao contrário do `02_lda_folha.ipynb`, que já corrigiu essa ordem. Cells reordenadas (naming agora vem primeiro), heatmaps phi/cosseno (que dependem de `names`) passaram a funcionar.
 - **Bug do caso single-seed na Estabilidade Jaccard:** com `stability_seeds=[42]` (== `seed` global), `_other_seeds` fica vazio e o `groupby("topic_id")` quebrava com `KeyError` num DataFrame sem colunas. Portado o mesmo guard já usado no `02_lda_folha.ipynb` (`if not _other_seeds: print("...desativada...")`) para as duas células afetadas (treino dos seeds alternativos e boxplot Jaccard).
-- **Grid de K e grid alpha/eta:** ambos completos e cacheados (`lda_metrics.csv` e `lda_alpha_eta_grid.csv` na pasta-base `data/output/tweets_bre2022/lda/`) — próximos runs pulam os dois grids automaticamente.
+- **Grid de K e grid alpha/eta:** ambos completos e cacheados (`lda_metrics.csv` e `lda_alpha_eta_grid.csv` na pasta-base `data/output/tweets_bre2022/lda/`). Próximos runs pulam os dois grids automaticamente.
 
 ### Pendente (próximos passos)
 
-1. **Revisar manualmente T9 vs. T13** ("Lula e Bolsonaro" duplicado) — decidir se são de fato tópicos distintos (renomear com mais especificidade) ou candidatos a merge.
-2. **Métricas de exclusividade/coerência com implementação unificada** entre LDA e BERTopic, para permitir comparação direta na dissertação (atualmente cada modelo usa seu próprio método de cálculo — ver ressalva no §14).
-3. **Estabilidade multi-seed:** adicionar seeds alternativos em `params.yaml > evaluation.stability_seeds` (hoje só `[42]`) para validar robustez do K=20 e dos tópicos — mesma pendência já registrada para o BERTopic (`PIPELINE_TWEETS_BERTOPIC.md §16` item 3).
-4. **Cross-tab tópico × mês, t-SNE, pyLDAvis, top documentos por tópico:** gerados neste run mas não analisados neste documento (ver os HTML/PNG na pasta de output) — candidatos a uma seção qualitativa futura se necessário para a dissertação.
+1. **Revisar manualmente T9 vs. T13** ("Lula e Bolsonaro" duplicado): decidir se são de fato tópicos distintos (renomear com mais especificidade) ou candidatos a merge.
+2. **Métricas de exclusividade/coerência com implementação unificada** entre LDA e BERTopic, para permitir comparação direta na dissertação (atualmente cada modelo usa seu próprio método de cálculo).
+3. **Estabilidade multi-seed:** adicionar seeds alternativos em `params.yaml > evaluation.stability_seeds` (hoje só `[42]`) para validar robustez do K=20 e dos tópicos, mesma pendência já registrada para o BERTopic (`PIPELINE_TWEETS_BERTOPIC.md`).
+4. **Cross-tab tópico × mês, t-SNE, pyLDAvis, top documentos por tópico:** gerados neste run mas não analisados neste documento (os HTML/PNG estão na pasta de output), candidatos a uma seção qualitativa futura se necessário para a dissertação.
 
 ### Arquivos de saída
 
@@ -438,7 +438,7 @@ Cada execução gera `data/output/tweets_bre2022/lda/tweets_bre2022_<AAAAMMDD>_<
 | `lda_results.csv` | Tópico × documento (atribuições finais + distribuição θ completa) |
 | `lda_topics_for_eval.csv` | Keywords + nomes LLM por tópico |
 | `lda_metrics.csv` | Métricas agregadas do run (também cacheia o grid de K na pasta-base) |
-| `lda_topics_seed42.csv` | Atribuições do (único) seed rodado — presente mesmo com estabilidade desativada, pois o loop de treino roda para todo `s` em `stability_seeds`, incluindo o seed principal |
+| `lda_topics_seed42.csv` | Atribuições do (único) seed rodado, presente mesmo com estabilidade desativada, pois o loop de treino roda para todo `s` em `stability_seeds`, incluindo o seed principal |
 | `lda_heatmap_phi.png` / `lda_heatmap_topicos_cosine.png` | Heatmaps palavra×tópico e tópico×tópico |
 | `lda_tsne_theta_topico.png` / `lda_tsne_theta_interactive.html` | t-SNE do espaço θ |
 | `lda_pyldavis_K20.html` | Visualização interativa pyLDAvis |
