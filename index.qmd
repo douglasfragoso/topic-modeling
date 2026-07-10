@@ -14,7 +14,7 @@ subtitle: "BERTopic e LDA"
 
 | Corpus | Descrição | Documentos | Perfil textual |
 |---|---|---|---|
-| **Folha de S. Paulo** | Jornalístico, 2024 | 5.000 (amostra de ~166k) | Longo (~376 tokens/doc lematizado), 10 editorias como ground truth |
+| **Folha de S. Paulo** | Jornalístico, 2024 | 5.000 (amostra de ~166k) | Longo (mediana 154 palavras/doc), 10 editorias como ground truth |
 | **Tweets BR Eleições 2022** | Social, Zenodo 14834749 | 8.811 (após dedup/langdetect) | Curto (mediana 19 palavras/tweet) |
 
 ## Pipeline (3 módulos)

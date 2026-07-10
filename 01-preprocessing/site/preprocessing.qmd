@@ -15,9 +15,7 @@ pelo módulo 03:
 | Fonte | Artigos brutos (2024) | Zenodo `14834749` |
 | Volume bruto | ~166k artigos | 200k tweets |
 | Amostragem | 5k (amostra aleatória, seed=42) | 20k amostrados → **8.811** após dedup de RT + `langdetect` |
-| Tamanho de documento | ~376 tokens/doc (lematizado) | mediana de 19 palavras/tweet |
 | Ground truth externo | 10 editorias balanceadas | — |
-| Cobertura temporal | — | ago/out/nov/dez 2022 (**setembro ausente** do dataset bruto) |
 
 ## Decisões de pré-processamento por corpus
 
@@ -26,7 +24,7 @@ filtro de idioma, filtro de comprimento, atribuição de `post_id`, exportação
 
 | Decisão | Folha (texto longo) | Tweets (texto curto) |
 |---|---|---|
-| Emojis | Demojizados e injetados como tokens no texto lematizado | Demojizados no preprocessing (viram keywords legítimas, ex. tópico de coração/apoio) |
+| Emojis | Demojizados e injetados como tokens no texto | Demojizados no preprocessing (viram keywords legítimas, ex. tópico de coração/apoio) |
 | Stopwords | Iterativas — descobertas nos rankings c-TF-IDF (ex. `quot`, `seta`), não pré-definidas | Hashtags e handles **mantidos** — carregam a semântica do evento eleitoral |
 
 
