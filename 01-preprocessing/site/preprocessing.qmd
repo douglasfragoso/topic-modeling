@@ -1,6 +1,5 @@
 ---
 title: "Pré-processamento e Caracterização dos Corpora"
-subtitle: "Runs de produção `folha_20260628_185652` e `tweets_bre2022_20260629_215159`"
 ---
 
 ## Os dois corpora
@@ -23,20 +22,13 @@ pelo módulo 03:
 ## Decisões de pré-processamento por corpus
 
 Ambos os corpora passam pelo mesmo pipeline de 7 estágios (carga, dedup, limpeza textual,
-filtro de idioma, filtro de comprimento, atribuição de `post_id`, exportação), mas a
-lematização e o tratamento de vocabulário divergem por tipo de texto:
+filtro de idioma, filtro de comprimento, atribuição de `post_id`, exportação):
 
 | Decisão | Folha (texto longo) | Tweets (texto curto) |
 |---|---|---|
-| Lematização | **sim** — spaCy `pt_core_news_lg`; docs = `text_lemma` + emojis | **não** — lematização distorce gírias/hashtags; usa `message` limpo |
 | Emojis | Demojizados e injetados como tokens no texto lematizado | Demojizados no preprocessing (viram keywords legítimas, ex. tópico de coração/apoio) |
 | Stopwords | Iterativas — descobertas nos rankings c-TF-IDF (ex. `quot`, `seta`), não pré-definidas | Hashtags e handles **mantidos** — carregam a semântica do evento eleitoral |
 
-Um bug de decodificação HTML afetou os dois corpora até ser corrigido: entidades como
-`&eacute;` chegavam ao vocabulário como o token literal `eacute`, contaminando nomes de
-tópicos e métricas. A correção (`html.unescape` no estágio de limpeza textual, com o
-pipeline 01→02→03 re-executado) elevou a C_v do LDA da Folha de **0.618 para 0.657**
-(+6,3%) — a maior alavanca de qualidade encontrada no pré-processamento.
 
 ## Atrito no pipeline dos tweets
 

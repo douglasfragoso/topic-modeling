@@ -51,8 +51,8 @@ favorecem embeddings semânticos, não o BoW.
 - **Token residual `tar`** — mesmo problema de filtro de stopwords custom não alcançando o BoW do
   gensim (ver [LDA — Folha](lda-folha.qmd)).
 - **Exclusividade não unificada:** o método de exclusividade do LDA-tweets é distinto do usado no
-  BERTopic-tweets; comparação direta exige implementação única (trabalho futuro, registrado em
-  `RESULTADOS_FINAIS.md` §7).
+  BERTopic-tweets; comparação direta exige implementação única (trabalho futuro, ver
+  `RESULTADOS_FINAIS.md` §4.3).
 
 ## Visualizações interativas
 

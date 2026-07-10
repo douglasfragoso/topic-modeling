@@ -1,6 +1,5 @@
 ---
 title: "Embeddings Semânticos"
-subtitle: "Runs de produção `folha_20260628_190039` e `tweets_bre2022_20260629_220920`"
 ---
 
 ## Modelo
@@ -10,7 +9,7 @@ Os embeddings de documento usados pelo pipeline são gerados pelo modelo multil�
 truncation Matryoshka. O modelo é computado sobre o **corpus completo** de cada corpus
 (não apenas sobre a amostra de 5k usada nas métricas de coerência da Folha), com o vetor de
 cada documento L2-normalizado (similaridade cosseno vira produto escalar downstream) e
-persistido em cache `.npy` versionado, evitando recomputação cara em re-execuções.
+persistido em cache `.npy`(padrão binário) versionado, evitando recomputação cara em re-execuções.
 
 Esse mesmo artefato alimenta dois consumidores distintos no módulo 03: a **redução
 dimensional UMAP → HDBSCAN** do BERTopic (clustering de tópicos) e a métrica de **Coerência

@@ -1,17 +1,14 @@
 ---
 title: "Modelagem de Tópicos para Português Brasileiro"
-subtitle: "BERTopic e LDA — resultados finais (PPGEC/UPE)"
+subtitle: "BERTopic e LDA"
 ---
+> **Relatório consolidado de resultados**, PPGEC/UPE, Processamento de Linguagem Natural 2026.1
+> Integrantes: Douglas Ferreira, Felipe Alves, Rafael Herculano
 
-Site de resultados do projeto de modelagem de tópicos em português brasileiro, artefato da
-dissertação de mestrado do **PPGEC/UPE**. Compara dois paradigmas — o probabilístico clássico
-(**LDA**, Blei et al. 2003) e o neural semântico (**BERTopic**, Grootendorst 2022) — em dois
-corpora PT-BR contrastantes, com protocolo de avaliação reproduzível (seed=42, saídas
-versionadas, rastreabilidade end-to-end via `post_id`).
+**Pergunta de Pesquisa:** Como garantir máxima coerência e interpretabilidade temática em textos curtos e longos em PT-BR, escolhendo entre BERTopic e LDA, e quais ajustes cada algoritmo exige por tipo de corpus?
 
-**Pergunta de pesquisa:** como garantir máxima coerência e interpretabilidade temática em textos
-curtos e longos em PT-BR, escolhendo entre BERTopic e LDA, e quais ajustes cada algoritmo exige
-por tipo de corpus?
+**Objetivo Geral:** Validar empiricamente quando usar (e quando NÃO usar) BERTopic e LDA em 2 datasets, e documentar o padrão de modificações de pré-processamento que cada algoritmo exige para rodar adequadamente em cada classe de corpus.
+
 
 ## Corpora
 
@@ -33,8 +30,8 @@ por tipo de corpus?
 
 Como as configurações finais foram calibradas — nenhum hiperparâmetro escolhido "no olho":
 
-- [**BERTopic — sweeps em 5 camadas**](03-topic-modeling/site/investigacao-bertopic.qmd) — grid estrutural UMAP/HDBSCAN (180 + 540 combinações), granularidade, estratégias/threshold de outliers, macro-temas e robustez top-N.
-- [**LDA — grid searches em 2 estágios**](03-topic-modeling/site/investigacao-lda.qmd) — grid de K por C_v e grid α×η, por corpus.
+- [**BERTopic — sweeps em 5 camadas**](03-topic-modeling/site/investigacao-bertopic.qmd) — grid estrutural UMAP/HDBSCAN, granularidade, estratégias/threshold de outliers, macro-temas e robustez top-N.
+- [**LDA — grid searches em 2 estágios**](03-topic-modeling/site/investigacao-lda.qmd) — grid de K por C_v e grid α×η (Distribuição Documento-Tópico x Distribuição Tópico-Palavra), por corpus.
 
 ## Resultados por corpus × modelo
 
@@ -45,12 +42,7 @@ Como as configurações finais foram calibradas — nenhum hiperparâmetro escol
 
 ## Relatório consolidado
 
-[**RESULTADOS_FINAIS.md**](RESULTADOS_FINAIS.md) — contexto e motivação, método e arquitetura,
+[**Resultados Finais**](RESULTADOS_FINAIS.md) — contexto e motivação, método e arquitetura,
 protocolo completo de sweeps e grid searches (5 camadas para BERTopic, 2 estágios para LDA),
 métricas dos 4 runs de produção, desafios e soluções, e limitações.
 
-::: {.callout-note}
-Nenhuma página deste site re-executa notebooks. Todos os números e visualizações vêm dos 4 runs
-de produção citados no relatório consolidado (`folha_20260628_221412`, `folha_20260629_004450`,
-`tweets_bre2022_20260703_101639`, `tweets_bre2022_20260701_214134`).
-:::

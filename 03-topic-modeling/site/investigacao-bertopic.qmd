@@ -207,8 +207,6 @@ dataset:
 
 | Decisão | Texto longo formal (Folha) | Texto curto social (Tweets) |
 |---|---|---|
-| Lematização | **sim** (spaCy; docs = `text_lemma` + emojis) | **não** (distorce gírias/hashtags; usa `message` limpo) |
-| Emojis | demojizados e injetados como tokens | demojizados no preprocessing (viram keywords legítimas) |
 | HDBSCAN | **eom + mcs pequeno (8)** — preserva ilhas finas | **leaf + mcs grande (30)** — ilhas densas e numerosas |
 | UMAP `n_neighbors` | 10 (vizinhança local para clusters compactos) | 15 |
 | `min_samples` | null (= mcs) | knob mais crítico para taxa de outliers em texto curto |

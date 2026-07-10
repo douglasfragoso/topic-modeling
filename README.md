@@ -6,7 +6,7 @@ Framework didático e reproduzível de **modelagem de tópicos** para corpora em
 
 O artefato primário são **notebooks Jupyter didáticos**. O framework é *corpus-agnostic*: para analisar um novo corpus basta declarar uma entrada em `params.yaml` e fornecer um CSV em `data/raw/`. Toda a pipeline downstream funciona sem alterações de código.
 
-> **Resultados consolidados:** ver [`RESULTADOS_FINAIS.md`](RESULTADOS_FINAIS.md) (relatório completo: contexto, método, protocolo de sweeps, métricas, desafios e limitações) e a documentação detalhada de cada pipeline em `03-topic-modeling/notebooks/{bertopic,lda}/PIPELINE_*.md`.
+> **Resultados consolidados:** ver [`RESULTADOS_FINAIS.md`](RESULTADOS_FINAIS.md) (relatório: contexto, método, protocolo de sweeps, métricas e guia de decisão) e a documentação detalhada de cada pipeline — incluindo desafios, limitações e análise qualitativa dos erros — em `03-topic-modeling/notebooks/{bertopic,lda}/PIPELINE_*.md`.
 
 ---
 
@@ -556,9 +556,9 @@ A investigação do LDA usou **2 estágios de grid** com análise de alavancas: 
 
 | Decisão | Texto longo formal (Folha) | Texto curto social (Tweets) |
 |---|---|---|
-| Lematização | **sim** (spaCy; docs = lemas + emojis) | **não** (distorce gírias/hashtags; usa texto limpo) |
 | HDBSCAN | **eom + mcs pequeno (8)**: preserva ilhas finas | **leaf + mcs grande (30)**: ilhas densas e numerosas |
 | UMAP `n_neighbors` | 10 | 15 |
+| `min_samples` | null (= mcs) | knob mais crítico para taxa de outliers em texto curto |
 | `reduce_topics_nr` | 25 (K=24) | 25 (mesmo critério, coincidiu) |
 | `reduce_outliers` | c-tf-idf / 0.15 | c-tf-idf / 0.05 (recalibrado sob a estrutura própria) |
 | LDA: K / α / η | 20 / symmetric / 0.01 | 20 / 0.1 / None |
@@ -578,7 +578,7 @@ Análise completa camada a camada (tabelas de composite, sweeps brutos, justific
 
 \* método de cálculo distinto do BERTopic: não comparar diretamente.
 
-Análise completa (achados, análise qualitativa dos erros, desafios, limitações) em [`RESULTADOS_FINAIS.md`](RESULTADOS_FINAIS.md).
+Achados e guia de decisão completo em [`RESULTADOS_FINAIS.md`](RESULTADOS_FINAIS.md); análise qualitativa dos erros, desafios e limitações (nível de detalhe maior) nos `PIPELINE_*.md` de cada corpus.
 
 ### 6.6 Inputs / Outputs
 
