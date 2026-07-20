@@ -1,0 +1,22 @@
+---
+title: "Embeddings Semânticos"
+---
+
+## Modelo
+
+Os embeddings de documento usados pelo pipeline são gerados pelo modelo multilíngue
+**`qwen3-embedding:8b`**, servido localmente via Ollama, em **4096 dimensões nativas** — sem
+truncation Matryoshka. O modelo é computado sobre o **corpus completo** de cada corpus
+(não apenas sobre a amostra de 5k usada nas métricas de coerência da Folha), com o vetor de
+cada documento L2-normalizado (similaridade cosseno vira produto escalar downstream) e
+persistido em cache `.npy`(padrão binário) versionado, evitando recomputação cara em re-execuções.
+
+Esse mesmo artefato alimenta dois consumidores distintos no módulo 03: a **redução
+dimensional UMAP → HDBSCAN** do BERTopic (clustering de tópicos) e a métrica de **Coerência
+Semântica**, que usa um modelo leve dedicado — `qwen3-embedding:0.6b` — apenas para comparar
+embeddings de keywords, sem custo do modelo de 8b.
+
+A transferência entre módulos segue o esquema **"latest-wins"**: o módulo 03 não recebe uma
+cópia do `.npy`, ele resolve automaticamente a versão mais recente do output do 02 via
+`resolve_latest_dir()`, com rastreabilidade — cada run do 03 imprime e registra qual `Versão
+dos embeddings` foi de fato utilizada.

@@ -1,0 +1,25 @@
+<script>
+// Carrega iframes pesados (visualizações Plotly interativas) sob demanda.
+// Cada aba de ".panel-tabset" pode conter um iframe de vários MB (plotly.js
+// embutido inline + dados); com todas as abas presentes no DOM desde o load,
+// o navegador baixa/executa tudo de uma vez (~25-50MB por página), travando
+// o carregamento. Aqui só a aba ativa carrega o src; as demais usam
+// data-src e só viram src quando a aba é aberta.
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".tab-pane.active iframe[data-src]").forEach(function (f) {
+    f.src = f.getAttribute("data-src");
+    f.removeAttribute("data-src");
+  });
+
+  document.body.addEventListener("shown.bs.tab", function (e) {
+    var sel = e.target.getAttribute("data-bs-target") || e.target.getAttribute("href");
+    if (!sel) return;
+    var pane = document.querySelector(sel);
+    if (!pane) return;
+    pane.querySelectorAll("iframe[data-src]").forEach(function (f) {
+      f.src = f.getAttribute("data-src");
+      f.removeAttribute("data-src");
+    });
+  });
+});
+</script>

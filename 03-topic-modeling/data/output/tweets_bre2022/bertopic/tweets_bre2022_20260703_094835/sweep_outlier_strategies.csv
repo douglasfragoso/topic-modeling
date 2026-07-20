@@ -1,0 +1,6 @@
+strategy,n_seeds,K,outlier_pre,outlier_post,C_v,Diversity,Exclus,FREX,Stability,Stab_std
+off,1,24.0,0.4157,0.4157,0.6958,0.9146,0.7984,0.9902,,
+c-tf-idf,1,25.0,0.4157,0.0,0.4919,0.868,0.6759,0.9813,,
+embeddings,1,25.0,0.4157,0.0,0.4203,0.856,0.6495,0.981,,
+probabilities,1,25.0,0.4157,0.0,0.4575,0.856,0.6311,0.9808,,
+distributions,1,25.0,0.4157,0.0,0.4559,0.884,0.6922,0.9817,,

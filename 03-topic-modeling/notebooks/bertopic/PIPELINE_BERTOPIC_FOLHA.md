@@ -1,9 +1,9 @@
 # BERTopic — Folha de São Paulo: Documentação Completa do Pipeline
 
-> **Corpus:** Folha de São Paulo 2024 — PT-BR, textos jornalísticos longos
+> **Corpus:** Folha de São Paulo 2024, PT-BR, textos jornalísticos longos
 > **Notebook:** `01_bertopic_folha.ipynb`
 > **Configuração:** `03-topic-modeling/configs/params.yaml`
-> **Última revisão:** 2026-06-29 — resultados definitivos do run `folha_20260628_221412` (corpus `folha_20260628_185652` + embeddings `folha_20260628_190039`, prompt melhorado, pipeline completo re-rodado)
+> **Última revisão:** 2026-06-29: resultados definitivos do run `folha_20260628_221412` (corpus `folha_20260628_185652` + embeddings `folha_20260628_190039`, prompt melhorado, pipeline completo re-rodado)
 
 ---
 
@@ -16,7 +16,7 @@
 5. [UMAP — redução de dimensionalidade](#5-umap--redução-de-dimensionalidade)
 6. [HDBSCAN — clusterização densa](#6-hdbscan--clusterização-densa)
 7. [c-TF-IDF — representação vocabular dos tópicos](#7-c-tf-idf--representação-vocabular-dos-tópicos)
-8. [Pós-processamento B18 — ordem obrigatória](#8-pós-processamento-b18--ordem-obrigatória)
+8. [Pós-processamento em 4 etapas — ordem obrigatória](#8-pós-processamento-em-4-etapas--ordem-obrigatória)
 9. [reduce_outliers — estratégias e threshold](#9-reduce_outliers--estratégias-e-threshold)
 10. [reduce_topics — consolidação de granularidade](#10-reduce_topics--consolidação-de-granularidade)
 11. [Macro temas — agrupamento hierárquico](#11-macro-temas--agrupamento-hierárquico)
@@ -35,7 +35,7 @@ BERTopic é um modelo de descoberta de tópicos que parte de uma premissa difere
 
 ### O problema que BERTopic resolve
 
-O LDA trata palavras como símbolos sem significado contextual — "banco" (financeiro) e "banco" (de praça) têm o mesmo peso. Embeddings de modelos de linguagem como `qwen3-embedding:8b` mapeiam cada documento para um ponto no espaço vetorial onde documentos semanticamente próximos ficam geometricamente próximos, independentemente do vocabulário exato usado.
+O LDA trata palavras como símbolos sem significado contextual: "banco" (financeiro) e "banco" (de praça) têm o mesmo peso. Embeddings de modelos de linguagem como `qwen3-embedding:8b` mapeiam cada documento para um ponto no espaço vetorial onde documentos semanticamente próximos ficam geometricamente próximos, independentemente do vocabulário exato usado.
 
 ### Pipeline conceitual
 
@@ -78,7 +78,7 @@ corpus_limpo.csv + embeddings_qwen3_4096d.npy
           ⚠ TREINA NO CORPUS COMPLETO — todos os N documentos
         │
         ▼
-[Cell 11] Pós-processamento B18 (ordem obrigatória):
+[Cell 11] Pós-processamento em 4 etapas (ordem obrigatória):
           1. reduce_outliers(c-tf-idf, threshold=0.15)
           2. update_topics(new_topics)           ← reconstrói c-TF-IDF
           3. reduce_topics(nr_topics=25)
@@ -120,7 +120,7 @@ docs = [row["text_lemma"] + " " + " ".join(row["emoji_tokens"]) for _, row in df
 
 **Por que lemas e não texto bruto?** Lemas reduzem a variância morfológica (conjugações, plural, gênero) sem perder significado, o que torna o vocabulário do c-TF-IDF mais limpo. Os emojis são convertidos em palavras descritivas (`❤️` → `coração_vermelho`) para que carreguem sinal semântico em vez de serem ignorados.
 
-**`docs_raw`** (texto original) é mantido separado — usado exclusivamente pelo `_representative_docs_folha()` para mostrar ao LLM trechos legíveis por humanos durante a nomeação.
+**`docs_raw`** (texto original) é mantido separado, usado exclusivamente pelo `_representative_docs_folha()` para mostrar ao LLM trechos legíveis por humanos durante a nomeação.
 
 ### Stopwords e filtros de ruído (CountVectorizer)
 
@@ -151,7 +151,7 @@ Um ponto de confusão recorrente é **onde** a amostra de 5k documentos entra no
 
 ### Por que BERTopic treina em N e LDA em 5k?
 
-É uma assimetria **intencional** para o contexto da dissertação — demonstra que BERTopic, ao aproveitar embeddings pré-computados, consegue processar o corpus completo de forma eficiente, enquanto o LDA (baseado em BoW e Gibbs sampling) fica limitado a uma amostra por custo computacional.
+É uma assimetria intencional para o contexto da dissertação: demonstra que BERTopic, ao aproveitar embeddings pré-computados, consegue processar o corpus completo de forma eficiente, enquanto o LDA (baseado em BoW e Gibbs sampling) fica limitado a uma amostra por custo computacional.
 
 ### Equivalência dos índices para C_v
 
@@ -171,11 +171,11 @@ Mesma seed (42), mesmo `len(docs)` (N) → **índices idênticos** → mesmos ar
 
 ### O problema da maldição da dimensionalidade
 
-Algoritmos de clusterização como o HDBSCAN funcionam mal em alta dimensão: com 4096 dimensões, todos os pontos ficam aproximadamente equidistantes entre si — o conceito de "proximidade" perde significado. O UMAP resolve isso comprimindo os dados para um espaço de baixa dimensão (5d aqui) preservando a estrutura local do manifold.
+Algoritmos de clusterização como o HDBSCAN funcionam mal em alta dimensão: com 4096 dimensões, todos os pontos ficam aproximadamente equidistantes entre si: o conceito de "proximidade" perde significado. O UMAP resolve isso comprimindo os dados para um espaço de baixa dimensão (5d aqui) preservando a estrutura local do manifold.
 
 ### Como o UMAP funciona
 
-O UMAP constrói um grafo fuzzy de vizinhança k-NN no espaço original (4096d) e então encontra uma projeção de baixa dimensão que preserva ao máximo esse grafo. O parâmetro `n_neighbors` define quantos vizinhos cada ponto considera — é o parâmetro mais crítico.
+O UMAP constrói um grafo fuzzy de vizinhança k-NN no espaço original (4096d) e então encontra uma projeção de baixa dimensão que preserva ao máximo esse grafo. O parâmetro `n_neighbors` define quantos vizinhos cada ponto considera. É o parâmetro mais crítico.
 
 ### Parâmetros e escolhas
 
@@ -183,7 +183,7 @@ O UMAP constrói um grafo fuzzy de vizinhança k-NN no espaço original (4096d) 
 |-----------|-------|--------|
 | `n_neighbors` | 10 | Vizinhança pequena → estrutura local → clusters distintos; validado pelo composite sweep para o regime (mcs=8, eom, nr=25) |
 | `n_components` | 5 | 5 dimensões preservam mais estrutura que 2d (visualização) com custo manejável para HDBSCAN |
-| `min_dist` | 0.0 | Pontos dentro de um cluster ficam o mais próximos possível — maximiza separação entre clusters para HDBSCAN |
+| `min_dist` | 0.0 | Pontos dentro de um cluster ficam o mais próximos possível: maximiza separação entre clusters para HDBSCAN |
 | `metric` | cosine | Embeddings de linguagem vivem na hiperesfera unitária; cosine captura similaridade semântica melhor que distância euclidiana |
 
 ### n_neighbors=10 vs. n_neighbors=20
@@ -196,7 +196,7 @@ O sweep estrutural mostrou:
 | 15 | 0.536 | 0.803 | 0.494 | 27.2% |
 | 20 | 0.545 | 0.804 | 0.506 | 29.2% |
 
-A tabela agregada favorece n=20 marginalmente (+0.009 C_v, +0.018 Exclus), mas essa tabela conflate diferentes valores de `min_cluster_size` — com mcs=40, clusters grandes se beneficiam de uma vizinhança maior. Para **mcs=8 especificamente**, clusters pequenos e compactos são melhor capturados com vizinhança menor (n=10 encontra a estrutura fina sem "puxar" clusters adjacentes para perto no espaço UMAP). Adicionalmente, n=10 produz 4.9pp menos outliers pré-redução (24.3% vs 29.2%), o que é relevante para a cobertura.
+A tabela agregada favorece n=20 marginalmente (+0.009 C_v, +0.018 Exclus), mas essa tabela conflate diferentes valores de `min_cluster_size`: com mcs=40, clusters grandes se beneficiam de uma vizinhança maior. Para mcs=8 especificamente, clusters pequenos e compactos são melhor capturados com vizinhança menor (n=10 encontra a estrutura fina sem "puxar" clusters adjacentes para perto no espaço UMAP). Adicionalmente, n=10 produz 4.9pp menos outliers pré-redução (24.3% vs 29.2%), o que é relevante para a cobertura.
 
 ---
 
@@ -205,7 +205,7 @@ A tabela agregada favorece n=20 marginalmente (+0.009 C_v, +0.018 Exclus), mas e
 ### O que o HDBSCAN faz de diferente
 
 Diferente do k-means (que exige K fixo e agrupa todo ponto) ou do DBSCAN (que exige ε fixo), o HDBSCAN:
-1. Não requer K pré-definido — descobre automaticamente o número de clusters
+1. Não requer K pré-definido: descobre automaticamente o número de clusters
 2. Classifica pontos de baixa densidade como **outliers** (id = -1) em vez de forçá-los a pertencer a um cluster
 3. Usa uma hierarquia de densidade para encontrar clusters de tamanhos e densidades variadas
 
@@ -217,26 +217,26 @@ Para jornalismo, isso é ideal: a Folha tem tópicos muito populares (política,
 |-----------|-------|--------|
 | `min_cluster_size` (mcs) | 8 | Cluster mínimo com 8 docs; preserva sub-temas específicos |
 | `min_samples` | null (= mcs = 8) | Controla robustez do core point; igual ao mcs é o default HDBSCAN |
-| `cluster_selection_method` | eom | Excess of Mass; vence LEAF no regime mcs=8/nr=25 (ver §6) |
+| `cluster_selection_method` | eom | Excess of Mass; vence LEAF no regime mcs=8/nr=25 |
 
 ### EOM vs. LEAF — a escolha mais importante do HDBSCAN
 
 Este é o parâmetro que mais impacta a qualidade para corpus jornalísticos heterogêneos.
 
-**EOM (Excess of Mass):** percorre a árvore condensada de baixo para cima e, em cada bifurcação, decide se é melhor manter os dois sub-clusters separados ou mesclá-los em um cluster maior. Tende a criar **clusters maiores e menos numerosos** — excelente para dados com poucos grupos bem definidos.
+**EOM (Excess of Mass):** percorre a árvore condensada de baixo para cima e, em cada bifurcação, decide se é melhor manter os dois sub-clusters separados ou mesclá-los em um cluster maior. Tende a criar **clusters maiores e menos numerosos**, excelente para dados com poucos grupos bem definidos.
 
-**LEAF:** seleciona as folhas mais finas da árvore condensada, criando **clusters menores e mais numerosos** — cada "ilha densa" no espaço de embeddings vira seu próprio tópico.
+**LEAF:** seleciona as folhas mais finas da árvore condensada, criando **clusters menores e mais numerosos**: cada "ilha densa" no espaço de embeddings vira seu próprio tópico.
 
-Para a Folha de São Paulo (jornal generalista com dezenas de editorias distintas), a estrutura real dos dados é formada por muitas ilhas semânticas densas: "política monetária + juros", "Amazônia + desmatamento", "cinema + streaming", etc. **Ponto crítico:** o `reduce_topics_nr=25` impõe K=24 a jusante **independentemente** do método de seleção. Logo, a escolha EOM vs. LEAF **não fixa a granularidade final** (o `reduce_topics` faz isso) — ela determina a **qualidade dos clusters de origem** que alimentam o merge hierárquico.
+Para a Folha de São Paulo (jornal generalista com dezenas de editorias distintas), a estrutura real dos dados é formada por muitas ilhas semânticas densas: "política monetária + juros", "Amazônia + desmatamento", "cinema + streaming", etc. **Ponto crítico:** o `reduce_topics_nr=25` impõe K=24 a jusante **independentemente** do método de seleção. Logo, a escolha EOM vs. LEAF **não fixa a granularidade final** (o `reduce_topics` faz isso): ela determina a **qualidade dos clusters de origem** que alimentam o merge hierárquico.
 
-**Sweep EOM vs. LEAF — média global (90 combinações cada):**
+**Sweep EOM vs. LEAF, média global (90 combinações cada):**
 
 | Método | C_v | Diversity | Exclus | Outliers_pre |
 |--------|-----|-----------|--------|-------------|
 | EOM | 0.534 | 0.796 | 0.489 | 22.6% |
 | **LEAF** | **0.543** | **0.806** | **0.503** | 31.2% |
 
-Na **média global**, LEAF vence marginalmente em C_v/Diversity/Exclus. **Mas essa média é enganosa** — a vantagem do LEAF vem inteiramente dos `min_cluster_size` grandes. Quebrando o C_v médio por mcs:
+Na **média global**, LEAF vence marginalmente em C_v/Diversity/Exclus. Mas essa média é enganosa: a vantagem do LEAF vem inteiramente dos `min_cluster_size` grandes. Quebrando o C_v médio por mcs:
 
 | mcs | C_v EOM | C_v LEAF | Δ (leaf − eom) |
 |-----|---------|----------|----------------|
@@ -252,15 +252,15 @@ No **regime escolhido (mcs=8)**, LEAF e EOM **empatam** em C_v (0.5384 vs 0.5382
 | **10 / eom / 25** | **0.585** | **0.808** | **0.521** | **21.5%** |
 | 10 / leaf / 25 | 0.545 | 0.783 | 0.485 | 29.1% |
 
-Essa vantagem do EOM **se repete nos três valores de `n_neighbors`** — não é ruído de seed (o grid foi single-seed): ΔC_v = +0.039 / +0.042 / +0.005; ΔDiversity = +0.025 / +0.027 / +0.004; ΔOutliers = −7.6 / −8.5 / −7.9 pp. Exclus fica empatado (eom +0.036 / leaf +0.009 / leaf +0.003).
+Essa vantagem do EOM **se repete nos três valores de `n_neighbors`**, não é ruído de seed (o grid foi single-seed): ΔC_v = +0.039 / +0.042 / +0.005; ΔDiversity = +0.025 / +0.027 / +0.004; ΔOutliers = −7.6 / −8.5 / −7.9 pp. Exclus fica empatado (eom +0.036 / leaf +0.009 / leaf +0.003).
 
 **Por isso a config final usa `eom`.** Para mcs pequeno, o EOM não "colapsa" as ilhas semânticas (o `reduce_topics` é quem controla a granularidade final), e entrega clusters de origem mais coerentes, mais diversos e com cobertura maior. O receio de que o EOM mescle distinções importantes não se materializa nas métricas neste regime.
 
-> **Correção (revisão NLP Engineer 2026-06-27):** versões anteriores deste documento recomendavam `leaf` com base na média global e numa tabela de composite (§12.3) cujos números não eram reproduzíveis a partir de `sweep_bertopic_grid.csv`. A recomputação do CSV bruto inverteu a decisão para `eom`.
+> **Correção (revisão NLP Engineer 2026-06-27):** versões anteriores deste documento recomendavam `leaf` com base na média global e numa tabela de composite cujos números não eram reproduzíveis a partir de `sweep_bertopic_grid.csv`. A recomputação do CSV bruto inverteu a decisão para `eom`.
 
 ### min_cluster_size=8 vs. 40
 
-O `min_cluster_size` define o menor cluster que o HDBSCAN pode criar. Com mcs=40, qualquer grupo com menos de 40 artigos é descartado como outlier **antes** de chegar ao BERTopic. Com mcs=8, grupos a partir de 8 artigos são preservados.
+O `min_cluster_size` define o menor cluster que o HDBSCAN pode criar. Com mcs=40, qualquer grupo com menos de 40 artigos é descartado como outlier antes de chegar ao BERTopic. Com mcs=8, grupos a partir de 8 artigos são preservados.
 
 **Sweep de mcs:**
 
@@ -271,11 +271,11 @@ O `min_cluster_size` define o menor cluster que o HDBSCAN pode criar. Com mcs=40
 | 25 | 0.542 | 0.804 | 0.505 | 26.8% |
 | 40 | **0.544** | 0.793 | 0.479 | 26.0% |
 
-mcs=40 maximiza C_v (+0.6% vs mcs=8), mas mcs=8 ganha em Diversity (+2.2%) e Exclusividade (+7.7%). Para uma dissertação de análise qualitativa — onde a distinção entre tópicos ("este tópico é sobre política fiscal, aquele sobre câmbio") é mais importante do que a coerência interna medida por C_v — a Exclusividade é o critério mais relevante. Keywords mais exclusivos = tópicos mais fáceis de nomear e de interpretar qualitativamente.
+mcs=40 maximiza C_v (+0.6% vs mcs=8), mas mcs=8 ganha em Diversity (+2.2%) e Exclusividade (+7.7%). Para uma dissertação de análise qualitativa, onde a distinção entre tópicos ("este tópico é sobre política fiscal, aquele sobre câmbio") é mais importante do que a coerência interna medida por C_v, a Exclusividade é o critério mais relevante. Keywords mais exclusivos = tópicos mais fáceis de nomear e de interpretar qualitativamente.
 
 ### min_topic_size=8 (= mcs)
 
-O `min_topic_size` é um filtro do BERTopic aplicado **após** o HDBSCAN: remove tópicos com menos documentos que esse limiar. Com mcs=8, o HDBSCAN não produz clusters menores que 8 — então qualquer valor de `min_topic_size` > 8 filtraria clusters que existem mas são "pequenos" segundo o critério do BERTopic, descartando-os **antes** do `reduce_topics`.
+O `min_topic_size` é um filtro do BERTopic aplicado **após** o HDBSCAN: remove tópicos com menos documentos que esse limiar. Com mcs=8, o HDBSCAN não produz clusters menores que 8, então qualquer valor de `min_topic_size` > 8 filtraria clusters que existem mas são "pequenos" segundo o critério do BERTopic, descartando-os antes do `reduce_topics`.
 
 Definir `min_topic_size = mcs = 8` garante que todos os clusters produzidos pelo HDBSCAN entram no `reduce_topics` e são fundidos hierarquicamente em vez de descartados silenciosamente.
 
@@ -291,7 +291,7 @@ O TF-IDF clássico calcula a importância de um termo para um *documento* espec�
 
 ### c-TF-IDF (class-based TF-IDF)
 
-O BERTopic concatena todos os documentos de cada cluster em um "meta-documento" e aplica TF-IDF sobre esses meta-documentos. O resultado é um score que indica o quão exclusivo um termo é para um tópico em relação a todos os outros — exatamente a medida de "o que distingue este tópico dos demais".
+O BERTopic concatena todos os documentos de cada cluster em um "meta-documento" e aplica TF-IDF sobre esses meta-documentos. O resultado é um score que indica o quão exclusivo um termo é para um tópico em relação a todos os outros, exatamente a medida de "o que distingue este tópico dos demais".
 
 ```
 c-TF-IDF(t, c) = tf(t, c) × log(1 + A / tf(t))
@@ -302,7 +302,7 @@ onde:
   tf(t)    = frequência total de t em todos os clusters
 ```
 
-O fator `log(1 + A/tf(t))` penaliza termos muito frequentes em todos os tópicos (como "disse", "que", "em") — análogo ao IDF clássico.
+O fator `log(1 + A/tf(t))` penaliza termos muito frequentes em todos os tópicos (como "disse", "que", "em"), análogo ao IDF clássico.
 
 ### MMR (Maximal Marginal Relevance)
 
@@ -310,7 +310,7 @@ Após o c-TF-IDF rankear os termos por relevância, o MMR aplica uma diversifica
 
 ---
 
-## 8. Pós-processamento B18 — Ordem Obrigatória
+## 8. Pós-processamento em 4 Etapas — Ordem Obrigatória
 
 ### Por que a ordem importa
 
@@ -321,7 +321,7 @@ reduce_outliers → update_topics → reduce_topics → update_topics
       (1)              (2)             (3)              (4)
 ```
 
-**Etapa 1 — `reduce_outliers`:** Reatribui documentos marcados como outlier (-1) ao tópico mais próximo. **Não reconstrói** a representação c-TF-IDF — apenas muda os labels de tópico dos documentos.
+**Etapa 1 — `reduce_outliers`:** Reatribui documentos marcados como outlier (-1) ao tópico mais próximo. **Não reconstrói** a representação c-TF-IDF, apenas muda os labels de tópico dos documentos.
 
 **Etapa 2 — `update_topics`:** Reconstrói o c-TF-IDF com a nova distribuição de documentos por tópico (incluindo os recém-reatribuídos). Esta etapa é obrigatória antes do `reduce_topics` porque o merge hierárquico usa as representações c-TF-IDF para calcular similaridade entre tópicos.
 
@@ -367,11 +367,11 @@ topic_model.update_topics(docs, topics=topic_model.topics_,              # Etapa
 ### O que são outliers no HDBSCAN
 
 O HDBSCAN classifica como outlier (id=-1) qualquer ponto que não pertença a uma região suficientemente densa. Em termos de conteúdo, um artigo pode virar outlier por:
-- Ser genuinamente único (um artigo sobre um evento sem paralelo no corpus)
+- Ser único (um artigo sobre um evento sem paralelo no corpus)
 - Ser temáticamente ambíguo (uma matéria que cruza dois temas diferentes)
 - Estar na borda de dois clusters densos (mais próximo de nenhum do que de qualquer um)
 
-No run anterior sem `reduce_outliers`, **32.7%** dos artigos eram outliers — ou seja, 1 em cada 3 artigos não tinha tópico atribuído. Isso cria dois problemas: (1) análise temporal e de editorias fica enviesada (os outliers são excluídos); (2) a taxa de cobertura do modelo é baixa.
+No run anterior sem `reduce_outliers`, **32.7%** dos artigos eram outliers, ou seja, 1 em cada 3 artigos não tinha tópico atribuído. Isso cria dois problemas: (1) análise temporal e de editorias fica enviesada (os outliers são excluídos); (2) a taxa de cobertura do modelo é baixa.
 
 ### Estratégias comparadas
 
@@ -385,9 +385,9 @@ O sweep `sweep_outlier_strategies` testou as 5 estratégias disponíveis com thr
 | embeddings | cosine no espaço 4096d | 0.507 | 0.0% | 0.669 | 0.344 |
 | probabilities | probabilidades soft do HDBSCAN | 0.489 | 0.0% | 0.672 | 0.348 |
 
-**Observação crítica:** com threshold=0, **todas as estratégias caem significativamente** em C_v, Diversity e Exclusividade em relação ao baseline "off". Isso ocorre porque, sem threshold, até documentos muito ambíguos são forçados para o tópico mais próximo — contaminando a representação c-TF-IDF dos tópicos com conteúdo irrelevante.
+**Observação crítica:** com threshold=0, **todas as estratégias caem significativamente** em C_v, Diversity e Exclusividade em relação ao baseline "off". Isso ocorre porque, sem threshold, até documentos muito ambíguos são forçados para o tópico mais próximo, contaminando a representação c-TF-IDF dos tópicos com conteúdo irrelevante.
 
-A escolha de estratégia importa: `c-tf-idf` supera as demais porque usa a representação vocabular do tópico (o que o tópico "fala") para decidir a reatribuição — isso é semanticamente mais estável para textos longos (como artigos de jornal) do que distância no espaço de embeddings de 4096 dimensões, que pode capturar similaridades estilísticas além de temáticas.
+A escolha de estratégia importa: `c-tf-idf` supera as demais porque usa a representação vocabular do tópico (o que o tópico "fala") para decidir a reatribuição. Isso é semanticamente mais estável para textos longos (como artigos de jornal) do que distância no espaço de embeddings de 4096 dimensões, que pode capturar similaridades estilísticas além de temáticas.
 
 ### O papel do threshold
 
@@ -406,17 +406,17 @@ O threshold é o ponto de equilíbrio mais importante do `reduce_outliers`. Defi
 
 **Por que threshold=0.15 e não 0.20 (que tem C_v levemente melhor)?**
 
-Threshold=0.20 e threshold=0.30 produzem resultados estatisticamente equivalentes ao "off" — a diferença é de apenas 1.9pp de cobertura extra. O `reduce_outliers` com threshold=0.20 reatribui documentos que teriam ficado como outliers igualmente sem a etapa.
+Threshold=0.20 e threshold=0.30 produzem resultados estatisticamente equivalentes ao "off": a diferença é de apenas 1.9pp de cobertura extra. O `reduce_outliers` com threshold=0.20 reatribui documentos que teriam ficado como outliers igualmente sem a etapa.
 
-Threshold=0.15 oferece um trade-off genuíno:
+Threshold=0.15 oferece um trade-off real:
 - Cobre **+5.4pp** de documentos adicionais em relação ao threshold=0.20 (25.4% vs 30.8% de outliers remanescentes)
-- Diversity **superior** (0.795 vs 0.791 — threshold=0.15 produz tópicos mais diversificados)
+- Diversity **superior** (0.795 vs 0.791: threshold=0.15 produz tópicos mais diversificados)
 - C_v levemente menor (-0.5%), mas a perda é marginal
-- **vs 0.10:** apesar de 0.10 recuperar ~12pp de cobertura, o composite multi-objetivo (que já pondera cobertura) favorece 0.15 com folga (**0.776 vs 0.715**) — os ganhos de Exclusividade/Diversity/C_v superam o ganho de cobertura
+- **vs 0.10:** apesar de 0.10 recuperar ~12pp de cobertura, o composite multi-objetivo (que já pondera cobertura) favorece 0.15 com folga (**0.776 vs 0.715**): os ganhos de Exclusividade/Diversity/C_v superam o ganho de cobertura
 
 Para análise temporal e cruzamento com editorias, ter 5% mais artigos atribuídos a tópicos reais reduz o viés de exclusão dos outliers.
 
-> **Nota importante:** este sweep foi executado com a **configuração estrutural anterior** (n_neighbors=20, mcs=40). Com a nova config (n_neighbors=10, mcs=8, eom), clusters são menores e mais densos — as distribuições de similaridade c-tf-idf podem se deslocar levemente. Threshold=0.15 é o prior mais defensável; se o próximo run produzir `outlier_post` significativamente diferente de ~25%, re-executar o threshold sweep com a nova config.
+> **Nota importante:** este sweep foi executado com a **configuração estrutural anterior** (n_neighbors=20, mcs=40). Com a nova config (n_neighbors=10, mcs=8, eom), clusters são menores e mais densos: as distribuições de similaridade c-tf-idf podem se deslocar levemente. Threshold=0.15 é o prior mais defensável; se o próximo run produzir `outlier_post` significativamente diferente de ~25%, re-executar o threshold sweep com a nova config.
 
 ---
 
@@ -424,7 +424,7 @@ Para análise temporal e cruzamento com editorias, ter 5% mais artigos atribuíd
 
 ### O que o reduce_topics faz
 
-O HDBSCAN pode produzir dezenas de clusters de granularidade fina — por exemplo, "política fiscal", "política monetária", "orçamento federal" podem emergir como tópicos separados. O `reduce_topics` funde os tópicos menores nos maiores, usando **similaridade c-TF-IDF hierárquica**, até atingir o número alvo de tópicos.
+O HDBSCAN pode produzir dezenas de clusters de granularidade fina: por exemplo, "política fiscal", "política monetária", "orçamento federal" podem emergir como tópicos separados. O `reduce_topics` funde os tópicos menores nos maiores, usando **similaridade c-TF-IDF hierárquica**, até atingir o número alvo de tópicos.
 
 O algoritmo constrói um dendrograma onde tópicos com representações c-TF-IDF similares ficam próximos, e então "poda" o dendrograma no nível que produz o número de tópicos desejado.
 
@@ -441,14 +441,14 @@ O sweep varrreu valores de 10 a 30:
 | 30 | 29 | 0.562 | 0.783 | 0.456 | C_v máximo, mas Exclus cai e duplicatas surgem |
 
 **Problema concreto com nr=30 (run anterior):** dois tópicos de meio ambiente ficaram separados:
-- T10: "Política de desmatamento" (Salles, Ibama, bolsonaro) — editoria `ambiente` 96%
-- T24: "Dados de desmatamento INPE" (INPE, queimadas, prodes, cerrado) — editoria `ambiente` 100%
+- T10: "Política de desmatamento" (Salles, Ibama, bolsonaro), editoria `ambiente` 96%
+- T24: "Dados de desmatamento INPE" (INPE, queimadas, prodes, cerrado), editoria `ambiente` 100%
 
-Eram genuinamente o mesmo tema coberto por ângulos distintos (político vs. técnico). Com nr=25, o merge hierárquico os une em um único tópico mais rico semanticamente.
+Eram o mesmo tema coberto por ângulos distintos (político vs. técnico). Com nr=25, o merge hierárquico os une em um único tópico mais rico semanticamente.
 
 ### K=24 vs. K=9 — escolha para dissertação
 
-K=9 tem as melhores métricas absolutas (C_v=0.518, Exclus=0.562), mas para uma análise de jornal generalista, 9 tópicos são grosseiros demais — "esporte", "política" e "economia" cada um representaria categorias enormes sem distinção analítica. K=24 preserva distinções como "futebol" vs. "olímpiadas" e "política fiscal" vs. "banco central", essenciais para a dissertação.
+K=9 tem as melhores métricas absolutas (C_v=0.518, Exclus=0.562), mas para uma análise de jornal generalista, 9 tópicos são grosseiros demais: "esporte", "política" e "economia" cada um representaria categorias enormes sem distinção analítica. K=24 preserva distinções como "futebol" vs. "olímpiadas" e "política fiscal" vs. "banco central", essenciais para a dissertação.
 
 ---
 
@@ -468,15 +468,15 @@ Os macro temas são calculados por clustering hierárquico Ward aplicado aos **e
 
 | macro_k | Maior cluster (docs) | Distribuição de subtemas | Avaliação |
 |---------|---------------------|--------------------------|-----------|
-| 4 | 2500 | [12, 6, 4, 2] | Péssimo — 1 grupo domina com 12 subtópicos |
-| 5 | 2500 | [12, 4, 3, 3, 2] | Ruim — ainda muito desequilibrado |
+| 4 | 2500 | [12, 6, 4, 2] | Péssimo: 1 grupo domina com 12 subtópicos |
+| 5 | 2500 | [12, 4, 3, 3, 2] | Ruim: ainda muito desequilibrado |
 | 6 | 2500 | [12, 3, 3, 2, 2, 2] | Grupo grande persiste |
 | 7 | 2272 | [9, 3, 3, 3, 2, 2, 2] | Patamar: grupo grande reduz para 9; demais equilibrados |
-| 8 | 2272 | [9, 3, 3, 2, 2, 2, 2, 1] | Top-heavy — 1 grupo absorve 9 subtemas |
-| **10** | **2272** | **[9, 3, 2, 2, 2, 2, 1, 1, 1, 1]** | **Escolhido** — ver análise abaixo |
+| 8 | 2272 | [9, 3, 3, 2, 2, 2, 2, 1] | Top-heavy: 1 grupo absorve 9 subtemas |
+| **10** | **2272** | **[9, 3, 2, 2, 2, 2, 1, 1, 1, 1]** | **Escolhido** |
 | 12 | 2191 | [8, 3, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1] | Fragmentação excessiva; 6 macros com 1 único subtópico |
 
-Com macro_k=10, o **Macro 2** (9 subtópicos, 2.272 docs) agrupa tópicos de política nacional, educação, covid, desmatamento, segurança pública, cidades e migração — uma categoria "cotidiano e política BR" heterogênea mas semanticamente coerente no espaço de embeddings com mcs=8/eom. Os demais 9 macros têm 1-3 subtópicos bem individualizados (economia, conflitos internacionais, clima, cultura/esporte, ciência, museu). macro_k=7 é uma alternativa se o Macro 2 grande for problemático na apresentação — elimina os singletons mas preserva os grupos de 3.
+Com macro_k=10, o **Macro 2** (9 subtópicos, 2.272 docs) agrupa tópicos de política nacional, educação, covid, desmatamento, segurança pública, cidades e migração: uma categoria "cotidiano e política BR" heterogênea mas semanticamente coerente no espaço de embeddings com mcs=8/eom. Os demais 9 macros têm 1-3 subtópicos bem individualizados (economia, conflitos internacionais, clima, cultura/esporte, ciência, museu). macro_k=7 é uma alternativa se o Macro 2 grande for problemático na apresentação: elimina os singletons mas preserva os grupos de 3.
 
 ### Validação com editorias da Folha (run `folha_20260628_221412`)
 
@@ -489,8 +489,8 @@ As editorias originais (`ambiente`, `ciencia`, `cotidiano`, `educacao`, `equilib
 | 1 | T11 Economia SP, T12 Inflação, T17 Petróleo | Economia e finanças | ✅ Coerente |
 | 2 | T0 Política eleitoral, T1 Educação, T2 Vacinação, T4 Desmatamento, T6 Polícia, T7 Cidades/pandemia, T13 ENEM, T14 Fake news, T19 Migração | Cotidiano e política nacional | ⚠ Grande (9 subtópicos); heterogêneo mas interpretável |
 | 3 | T10 Ucrânia/Rússia, T16 Israel/Hamas | Conflitos internacionais | ✅ Coerente |
-| 4 | T18 Mortes Covid | Covid — dados epidemiológicos | ✅ (singleton) |
-| 5 | T22 China/Covid | Covid — China | ✅ (singleton) |
+| 4 | T18 Mortes Covid | Covid: dados epidemiológicos | ✅ (singleton) |
+| 5 | T22 China/Covid | Covid: China | ✅ (singleton) |
 | 6 | T15 Mudanças climáticas, T20 Chuvas SP | Clima e eventos extremos | ✅ Coerente; confusão clima/saúde do baseline **resolvida** |
 | 7 | T3 Futebol/Copa, T5 Cinema/cultura | Cultura e esporte | ✅ Coerente |
 | 8 | T21 Fórmula 1 | Automobilismo | ✅ (singleton) |
@@ -510,7 +510,7 @@ O pipeline executou três tipos de sweep sistemático antes de definir a configu
 **Controle:** `run_outlier_sweep: true/false`
 **Implementação:** `_helpers.sweep_outlier_strategies()`
 
-Testa as 5 estratégias de `reduce_outliers` com threshold=0 (reatribuição completa) para isolar o efeito do mecanismo de decisão. Um modelo base é treinado por seed e copiado (deepcopy) para cada estratégia — economiza tempo de refit mas isoliza o efeito do mecanismo.
+Testa as 5 estratégias de `reduce_outliers` com threshold=0 (reatribuição completa) para isolar o efeito do mecanismo de decisão. Um modelo base é treinado por seed e copiado (deepcopy) para cada estratégia: economiza tempo de refit mas isoliza o efeito do mecanismo.
 
 **Principal achado:** threshold=0 derruba C_v em ~15% para todas as estratégias. A comparação entre estratégias indica `c-tf-idf` como melhor mecanismo, mas o threshold é o fator dominante.
 
@@ -521,7 +521,7 @@ Testa as 5 estratégias de `reduce_outliers` com threshold=0 (reatribuição com
 **Controle:** `run_threshold_sweep: true/false`
 **Implementação:** `_helpers.sweep_outlier_threshold()`
 
-Mantém a estratégia fixa e varre diferentes valores de threshold. O modelo base é copiado para cada (estratégia, threshold) — 27 combinações × 1 seed = 27 refits.
+Mantém a estratégia fixa e varre diferentes valores de threshold. O modelo base é copiado para cada (estratégia, threshold): 27 combinações × 1 seed = 27 refits.
 
 **Resultado completo do threshold sweep (c-tf-idf):**
 
@@ -557,7 +557,7 @@ strategy:                   "off"              # isola efeito estrutural
 
 3 × 6 × 1 × 2 × 5 = **180 combinações**
 
-**Composite score por configuração — recomputado de `sweep_bertopic_grid.csv` (top-6 para K∈[20,30]; composite = média normalizada de C_v + Exclus + cobertura + Diversity dentro do subset):**
+**Composite score por configuração, recomputado de `sweep_bertopic_grid.csv` (top-6 para K∈[20,30]; composite = média normalizada de C_v + Exclus + cobertura + Diversity dentro do subset):**
 
 | n_neighbors | mcs | csm | nr | K | C_v | Diversity | Exclus | Composite |
 |------------|-----|-----|----|---|-----|-----------|--------|-----------|
@@ -568,14 +568,14 @@ strategy:                   "off"              # isola efeito estrutural
 | 15 | 8 | eom | 30 | 29 | 0.561 | 0.812 | 0.488 | 0.694 |
 | 20 | 15 | eom | 30 | 29 | 0.547 | 0.816 | 0.499 | 0.673 |
 | *referência* | | | | | | | | |
-| 20 | 40 | leaf | 30 | 29 | 0.610 | 0.797 | 0.484 | 0.660 (rank 10 — baseline anterior) |
-| 10 | 8 | leaf | 25 | 24 | 0.545 | 0.783 | 0.485 | 0.513 (**rank 45/72** — leaf no mesmo regime) |
+| 20 | 40 | leaf | 30 | 29 | 0.610 | 0.797 | 0.484 | 0.660 (rank 10, baseline anterior) |
+| 10 | 8 | leaf | 25 | 24 | 0.545 | 0.783 | 0.485 | 0.513 (**rank 45/72**, leaf no mesmo regime) |
 
-> **Correção (revisão NLP Engineer 2026-06-27):** a versão anterior desta tabela apontava `10/8/leaf/25` como vencedor (composite 0.678, C_v=0.553, Exclus=0.470). Esses C_v/Exclus eram, na verdade, a **média global de nr=25** (§10) colada por engano numa linha de config específica, e o composite 0.678 não era reproduzível a partir do CSV. Recomputando do bruto, o regime K∈[20,30] é **dominado por EOM**; o `10/8/leaf/25` real ocupa apenas o **rank 45 de 72**. A configuração final foi corrigida para `eom` (`10/8/eom/25`, composite 0.843).
+> **Correção (revisão NLP Engineer 2026-06-27):** a versão anterior desta tabela apontava `10/8/leaf/25` como vencedor (composite 0.678, C_v=0.553, Exclus=0.470). Esses C_v/Exclus eram, na verdade, a **média global de nr=25** colada por engano numa linha de config específica, e o composite 0.678 não era reproduzível a partir do CSV. Recomputando do bruto, o regime K∈[20,30] é **dominado por EOM**; o `10/8/leaf/25` real ocupa apenas o **rank 45 de 72**. A configuração final foi corrigida para `eom` (`10/8/eom/25`, composite 0.843).
 
 ### 12.4 Sweep de robustez por top-N
 
-Mede como as métricas variam com o número de keywords avaliadas — importante para decidir qual top-N reportar na dissertação:
+Mede como as métricas variam com o número de keywords avaliadas, importante para decidir qual top-N reportar na dissertação:
 
 | top-N | C_v | Diversity | Exclus |
 |-------|-----|-----------|--------|
@@ -585,7 +585,7 @@ Mede como as métricas variam com o número de keywords avaliadas — importante
 | 25 | 0.593 | 0.778 | 0.477 |
 | 30+ | 0.589 | plateou | plateou |
 
-**Por que reportar C_v em top-10:** A literatura (Röder et al. 2015) usa top-10 como padrão. C_v@top-10 = 0.69 vs C_v@top-20 = 0.61 — as top-10 keywords são genuinamente as mais discriminativas; o valor em top-10 é o mais comparável com outros trabalhos da área.
+**Por que reportar C_v em top-10:** A literatura (Röder et al. 2015) usa top-10 como padrão. C_v@top-10 = 0.69 vs C_v@top-20 = 0.61. As top-10 keywords são as mais discriminativas; o valor em top-10 é o mais comparável com outros trabalhos da área.
 
 ---
 
@@ -605,20 +605,20 @@ O run anterior usava **1 documento arbitrário** e **25 keywords**. Resultado: 7
 | T15 | marte, nasa, terra, telescópio, missão | "Missão espacial Emirados Árabes Unidos" | "Astronomia: Marte, Webb e sistema solar" | Doc era sobre missão emirada; `emirados` em posição 25/30 |
 | T16 | arqueologia, fóssil, espécie, descoberta | "Sambaquis arqueológicos milenários" | "Descobertas arqueológicas e paleoantropologia" | Doc era sobre sambaquis; `tutancâmon` em posição 17 |
 | T3 | bolsonaro, lula, pt, stf, lava_jato | "Lula e eleitores após prisão de Bolsonaro" | "Política BR: Bolsonaro, Lula e STF" | Hallucination narrativa; 25 keywords insuficientes |
-| T27 | (mix: 3 sub-temas distintos) | (inomeável) | — | Tópico genuinamente incoerente — problema de clustering |
+| T27 | (mix: 3 sub-temas distintos) | (inomeável) | — | Tópico incoerente: problema de clustering |
 
-**Padrão dos erros:** todos os erros de T4, T15, T16 foram causados pelo mesmo mecanismo — **1 documento específico ancora o LLM num evento pontual em vez do tema geral**.
+**Padrão dos erros:** todos os erros de T4, T15, T16 foram causados pelo mesmo mecanismo: **1 documento específico ancora o LLM num evento pontual em vez do tema geral**.
 
 ### Refinamento do prompt (2026-06-28)
 
-O run `folha_20260628_113224` ainda apresentou redundância em temas próximos (T13 "Mudanças Climáticas Globais" vs T15 "…(gelo)" — dedup só colou sufixo) e diluição em tópicos mistos. O prompt foi reforçado (mantendo `gemma2:2b`):
+O run `folha_20260628_113224` ainda apresentou redundância em temas próximos (T13 "Mudanças Climáticas Globais" vs T15 "…(gelo)": dedup só colou sufixo) e diluição em tópicos mistos. O prompt foi reforçado (mantendo `gemma2:2b`):
 
-1. **Few-shot de temas próximos distintos** — par de exemplos (política climática vs. degelo polar) ensinando a diferenciar temas adjacentes.
-2. **Anti-redundância acionável** — em vez de só "seja distinto", instrui a identificar o termo das keywords que **DIFERENCIA** o tópico e proíbe sufixos como "(2)"/"(gelo)".
-3. **Priorização por peso** — "as PRIMEIRAS palavras-chave são as mais importantes (maior peso): baseie o rótulo nelas".
-4. **Assunto dominante** — quando as keywords misturam dois assuntos, nomear o **DOMINANTE** (o das primeiras palavras), não uma mistura vaga.
+1. **Few-shot de temas próximos distintos:** par de exemplos (política climática vs. degelo polar) ensinando a diferenciar temas adjacentes.
+2. **Anti-redundância acionável:** em vez de só "seja distinto", instrui a identificar o termo das keywords que **DIFERENCIA** o tópico e proíbe sufixos como "(2)"/"(gelo)".
+3. **Priorização por peso:** "as PRIMEIRAS palavras-chave são as mais importantes (maior peso): baseie o rótulo nelas".
+4. **Assunto dominante:** quando as keywords misturam dois assuntos, nomear o **DOMINANTE** (o das primeiras palavras), não uma mistura vaga.
 
-> Prompt **espelhado no LDA** (Seção 8 do `PIPELINE_LDA_FOLHA.md`). Afeta só a etapa de naming — re-executar a célula de nomeação aplica sem refazer o modelo. **Tópicos estruturalmente mistos** (T6 com `israel`, T9 grab-bag de SP, T10 com `guarulhos`) são limitação de *clustering* e **não** se resolvem por renomeação — tratar como ressalva de interpretação na análise.
+> Prompt **espelhado no LDA** (`PIPELINE_LDA_FOLHA.md`). Afeta só a etapa de naming: re-executar a célula de nomeação aplica sem refazer o modelo. **Tópicos estruturalmente mistos** (T6 com `israel`, T9 grab-bag de SP, T10 com `guarulhos`) são limitação de *clustering* e **não** se resolvem por renomeação: tratar como ressalva de interpretação na análise.
 
 ### Pipeline de nomeação atual — inovações do ARJ notebook
 
@@ -637,7 +637,7 @@ def _representative_docs_folha(tid, n=3):
     return [docs_raw[idxs[j]] for j in order[:n]]
 ```
 
-O centróide real do cluster é calculado no espaço de embeddings 4096d. Os 3 documentos mais próximos do centróide são os mais **representativos do tema geral** — não o primeiro doc arbitrário da lista. Com 3 docs, o LLM pode identificar o denominador comum: "esses 3 artigos são todos sobre X" em vez de "este artigo específico é sobre X".
+O centróide real do cluster é calculado no espaço de embeddings 4096d. Os 3 documentos mais próximos do centróide são os mais **representativos do tema geral**, não o primeiro doc arbitrário da lista. Com 3 docs, o LLM pode identificar o denominador comum: "esses 3 artigos são todos sobre X" em vez de "este artigo específico é sobre X".
 
 #### Anti-redundância acumulativa
 
@@ -650,7 +650,7 @@ for tid in _order:  # maiores tópicos primeiro
     _assigned_names.append(name)
 ```
 
-Os nomes já atribuídos a tópicos anteriores entram no prompt do próximo, e o LLM é instruído a gerar um rótulo **claramente distinto**. Tópicos maiores são nomeados primeiro — "ocupam" os nomes mais abrangentes; tópicos menores devem se diferenciar.
+Os nomes já atribuídos a tópicos anteriores entram no prompt do próximo, e o LLM é instruído a gerar um rótulo **claramente distinto**. Tópicos maiores são nomeados primeiro: "ocupam" os nomes mais abrangentes; tópicos menores devem se diferenciar.
 
 #### Deduplicação pós-geração
 
@@ -683,7 +683,7 @@ Palavras-chave: cinema, filme, série, streaming, roteiro, diretor
 Rótulo: Cinema, séries e produções audiovisuais
 ```
 
-O 6º exemplo (cinema/séries) foi adicionado especificamente para cobrir o domínio do T4 que falhou. Os exemplos negativos foram reduzidos de 4 para 1 (apenas o de lista de keywords) — modelos de 2B parâmetros confundem exemplos negativos com alvos mais facilmente que modelos maiores.
+O 6º exemplo (cinema/séries) foi adicionado especificamente para cobrir o domínio do T4 que falhou. Os exemplos negativos foram reduzidos de 4 para 1 (apenas o de lista de keywords): modelos de 2B parâmetros confundem exemplos negativos com alvos mais facilmente que modelos maiores.
 
 ### Mudanças no prompt vs. run anterior
 
@@ -705,11 +705,11 @@ O 6º exemplo (cinema/séries) foi adicionado especificamente para cobrir o dom�
 
 ### C_v (Coerência de Tópico)
 
-**Referência:** Röder et al. (2015) — "Exploring the Space of Topic Coherence Measures"
+**Referência:** Röder et al. (2015), "Exploring the Space of Topic Coherence Measures"
 
-Mede o quanto as palavras-chave de um tópico co-ocorrem nos documentos do corpus. Para cada par de keywords (w1, w2) nos top-N, calcula a Pointwise Mutual Information (PMI) com um contexto deslizante, e combina os scores com cosine similarity. Valores próximos de 1.0 indicam keywords que frequentemente aparecem juntas — tópico coerente.
+Mede o quanto as palavras-chave de um tópico co-ocorrem nos documentos do corpus. Para cada par de keywords (w1, w2) nos top-N, calcula a Pointwise Mutual Information (PMI) com um contexto deslizante, e combina os scores com cosine similarity. Valores próximos de 1.0 indicam keywords que frequentemente aparecem juntas: tópico coerente.
 
-**Por que usar amostra de 5k:** O `CoherenceModel` do gensim tokeniza todos os documentos de referência — usando N documentos completos, o tempo de cálculo seria proibitivo. A amostra de 5k documentos com seed=42 é suficiente para estimativa confiável.
+**Por que usar amostra de 5k:** O `CoherenceModel` do gensim tokeniza todos os documentos de referência. Usando N documentos completos, o tempo de cálculo seria proibitivo. A amostra de 5k documentos com seed=42 é suficiente para estimativa confiável.
 
 **Reportar em top-10:** Padrão da literatura; C_v@top-10 = 0.69 vs C_v@top-20 = 0.61 para o run anterior.
 
@@ -733,11 +733,11 @@ Calculada sobre a **matriz completa** de c-TF-IDF (não apenas top-N keywords). 
 
 ### FREX (Airoldi & Bischof, 2016)
 
-Combina **FREquência** e **EXclusividade**: uma keyword FREX-ótima é ao mesmo tempo frequente no tópico E exclusiva do tópico. O peso usado no pipeline é `w_freq=0.5` (média harmônica balanceada entre frequência e exclusividade, valor canônico de Airoldi & Bischof 2016) — **idêntico ao LDA** (que usa o default 0.5 de `compute_frex_score`), garantindo comparabilidade entre os dois modelos.
+Combina **FREquência** e **EXclusividade**: uma keyword FREX-ótima é ao mesmo tempo frequente no tópico E exclusiva do tópico. O peso usado no pipeline é `w_freq=0.5` (média harmônica balanceada entre frequência e exclusividade, valor canônico de Airoldi & Bischof 2016): **idêntico ao LDA** (que usa o default 0.5 de `compute_frex_score`), garantindo comparabilidade entre os dois modelos.
 
 ### Composite Score (interno dos sweeps)
 
-Média normalizada de (C_v + Exclusividade + coverage + Diversity), usado apenas para comparação interna nos sweeps. Não é uma métrica para reportar na dissertação — é um critério de seleção de configuração multi-objetivo.
+Média normalizada de (C_v + Exclusividade + coverage + Diversity), usado apenas para comparação interna nos sweeps. Não é uma métrica para reportar na dissertação: é um critério de seleção de configuração multi-objetivo.
 
 ---
 
@@ -751,10 +751,10 @@ Média normalizada de (C_v + Exclusividade + coverage + Diversity), usado apenas
 | K tópicos | 29 | Após reduce_topics(nr=30) |
 | C_v @ top-10 | **0.69** | Benchmark para comparação |
 | C_v @ top-20 | 0.61 | — |
-| FREX @ top-20 | **0.99** | Máximo — keywords muito exclusivas |
+| FREX @ top-20 | **0.99** | Máximo: keywords muito exclusivas |
 | Topic Diversity @ top-20 | 0.80 | Boa diversidade |
 | Exclusividade média | 0.48 | — |
-| Taxa de outliers | **32.7%** | Alto — 1 em cada 3 artigos sem tópico |
+| Taxa de outliers | **32.7%** | Alto: 1 em cada 3 artigos sem tópico |
 
 **Tópicos mais exclusivos:** T12 Música (0.761), T14 Judô/Olimpíadas (0.688), T26 Varíola macacos (0.672)
 
@@ -822,7 +822,7 @@ evaluation:
 | Ponto verificado | Veredito |
 |-----------------|---------|
 | Coerência geral da config | ✅ Sem conflitos. Chain `top_n_keywords_llm → top_n_llm → prompt_builder_custom` confirmada |
-| Reprodutibilidade dos sweeps | ⚠ Tabelas §5/§6/§9/§10/§11/§12.4 recomputadas do CSV bruto: **batem**. Exceção: a §12.3 original (composite) **não era reproduzível** — corrigida |
+| Reprodutibilidade dos sweeps | ⚠ Tabelas §5/§6/§9/§10/§11/§12.4 recomputadas do CSV bruto: **batem**. Exceção: a §12.3 original (composite) **não era reproduzível**, corrigida |
 | `cluster_selection_method=eom` | 🔧 **Corrigido de leaf→eom**: no regime mcs=8/nr=25 o EOM domina LEAF (C_v/Diversity/cobertura), robusto nos 3 nn. Grid foi single-seed (`n_seeds=1`) |
 | `n_neighbors=10` | ✅ Correto: vizinhança menor resolve melhor clusters compactos de mcs=8; com eom, n=10/eom/25 é o top-1 composite (0.843) em K∈[20,30] |
 | `min_topic_size=8` | ✅ HDBSCAN não produz clusters <8; valor menor seria inerte. Mantém todos os clusters para reduce_topics |
@@ -842,11 +842,11 @@ evaluation:
 | Exclusividade @ top-10 | 0.48 | ≈0.52 | **0.542** ✅ |
 | C_v @ top-10 | 0.69 | ≈0.67-0.69 | **0.620** ⚠ (corpus folha_uol mais limpo; CountVectorizer já filtrava HTML → C_v não sobe) |
 | Erros de nomenclatura LLM | 7/29 (24%) | redução expressiva | **0 erros críticos** ✅ (nomeação consistente; ressalvas estruturais T7/T11 documentadas) |
-| Macro distribuição | top-heavy | [4,4,3,...] | **[9,3,2,...]** ⚠ (Macro 2 catch-all; diferente da previsão — ver §11) |
+| Macro distribuição | top-heavy | [4,4,3,...] | **[9,3,2,...]** ⚠ (Macro 2 catch-all; diferente da previsão) |
 
-**Nota C_v:** O run `113224` já marcava 0.620 — a correção HTML (`html.unescape`) não alterou o C_v do BERTopic porque o `CountVectorizer` com `stopwords_emojis` já estava excluindo os tokens-lixo de entidades. A cobertura e nomeação melhoraram, mas o C_v permaneceu estável.
+**Nota C_v:** O run `113224` já marcava 0.620; a correção HTML (`html.unescape`) não alterou o C_v do BERTopic porque o `CountVectorizer` com `stopwords_emojis` já estava excluindo os tokens-lixo de entidades. A cobertura e nomeação melhoraram, mas o C_v permaneceu estável.
 
-**Nota macro:** A distribuição [9,3,...] difere da previsão [4,4,...] porque o sweep de macro_k foi feito com a config baseline (mcs=40/leaf). No regime mcs=8/eom os topic embeddings são mais compactos — política/cotidiano/covid compartilham espaço vetorial próximo e colapsam no Macro 2. Documentado como ressalva estrutural, não como problema a corrigir.
+**Nota macro:** A distribuição [9,3,...] difere da previsão [4,4,...] porque o sweep de macro_k foi feito com a config baseline (mcs=40/leaf). No regime mcs=8/eom os topic embeddings são mais compactos: política/cotidiano/covid compartilham espaço vetorial próximo e colapsam no Macro 2. Documentado como ressalva estrutural, não como problema a corrigir.
 
 ### Para re-executar
 
@@ -889,7 +889,7 @@ Cada execução gera `data/output/folha/bertopic/folha_<AAAAMMDD>_<HHMMSS>/`:
 
 ## 18. Resultados da Rodada de Produção (`folha_20260628_221412`)
 
-> Run definitivo executado em 2026-06-28 com a **Configuração Final (Seção 16)** e corpus HTML-corrigido (`folha_20260628_185652`). Pipeline completo re-rodado: `01-preprocessing` (2026-06-28 18:56) → `02-embeddings` (2026-06-28 19:00) → `03-bertopic` (2026-06-28 22:14). Naming via `gemma2:2b-instruct-q4_K_M` (50 keywords, 3 docs centróide, prompt melhorado).
+> Run definitivo executado em 2026-06-28 com a **Configuração Final** e corpus HTML-corrigido (`folha_20260628_185652`). Pipeline completo re-rodado: `01-preprocessing` (2026-06-28 18:56) → `02-embeddings` (2026-06-28 19:00) → `03-bertopic` (2026-06-28 22:14). Naming via `gemma2:2b-instruct-q4_K_M` (50 keywords, 3 docs centróide, prompt melhorado).
 
 ### Versões dos artefatos
 
@@ -913,15 +913,15 @@ Final:                              24 tópicos válidos | 1070 outliers (21.7%)
 
 | Métrica | top-10 | top-20 | Leitura |
 |---|---|---|---|
-| **C_v (Röder)** | **0.620** | 0.549 | Bom para jornalismo (>0.55); acima do LDA (0.657 — LDA beneficiou mais da correção HTML porque seu CoW-BoW era afetado; BERTopic já filtrava via stopwords_emojis) |
-| Topic Diversity (Dieng) | 0.892 | 0.810 | Excelente — baixa redundância |
+| **C_v (Röder)** | **0.620** | 0.549 | Bom para jornalismo (>0.55); acima do LDA (0.657: LDA beneficiou mais da correção HTML porque seu CoW-BoW era afetado; BERTopic já filtrava via stopwords_emojis) |
+| Topic Diversity (Dieng) | 0.892 | 0.810 | Excelente: baixa redundância |
 | Coerência Semântica | 0.667 | 0.654 | Sólida (embeddings qwen3-8b) |
 | Exclusividade (c-TF-IDF completo) | 0.542 | 0.486 | Moderada |
-| FREX (harmônico) | 0.982 | 0.982 | ⚠ ver nota abaixo |
+| FREX (harmônico) | 0.982 | 0.982 | ⚠ constante em todo top_n (bug) |
 
 > **Valor a reportar na dissertação:** C_v **top-10 = 0.62** (padrão Röder et al. 2015), do `bertopic_robustness_topn.csv`.
 >
-> **⚠ FREX constante:** mantém-se ~0.982 **inalterado** em todos os top_n (10→100), quando deveria cair. Bug confirmado em `compute_frex_score` — **não reportar FREX na dissertação** até auditoria.
+> **⚠ FREX constante:** mantém-se ~0.982 **inalterado** em todos os top_n (10→100), quando deveria cair. Bug confirmado em `compute_frex_score`: **não reportar FREX na dissertação** até auditoria.
 
 ### 24 Tópicos produzidos
 
@@ -958,7 +958,7 @@ Todos os 24 tópicos são interpretáveis. Ressalvas estruturais (de clustering,
 
 | Tópico | Observação | Natureza |
 |---|---|---|
-| T7 "Cidades e pandemia" | Grab-bag SP: `leitos, energia, covas, metrô` | Estrutural (clustering) — interpretar como catch-all SP/cotidiano |
+| T7 "Cidades e pandemia" | Grab-bag SP: `leitos, energia, covas, metrô` | Estrutural (clustering): interpretar como catch-all SP/cotidiano |
 | T11 "Economia SP/pandemia" | `guarulhos`/`guarulhos sp` aparecem entre keywords | Token geográfico local; contexto de cobertura SP |
 | T22 "China/Covid" | Possíveis resíduos HTML do rodapé (`"folha"`, `"uol"`) | Residual pós-correção; volume baixo, não afeta análise |
 
@@ -969,7 +969,7 @@ Comparando com o run `113224` (pré-correção HTML, prompt antigo):
 
 ### Estabilidade
 
-`Estabilidade Jaccard: N/A (< 2 seeds)` — `stability_seeds=[42]` (desativada por design). Para reportar robustez formal, adicionar seed alternativo (opcional).
+`Estabilidade Jaccard: N/A (< 2 seeds)`: `stability_seeds=[42]` (desativada por design). Para reportar robustez formal, adicionar seed alternativo (opcional).
 
 ---
 
@@ -984,7 +984,7 @@ Comparando com o run `113224` (pré-correção HTML, prompt antigo):
 | Entidades HTML no preprocessing (`html.unescape`) | ✅ propagado | Pipeline 01→02→03 re-rodado; corpus `folha_20260628_185652` |
 | reduce_outliers c-tf-idf @ 0.15 | ✅ validado (composite) | mantido |
 | FREX saturado (~0.982, constante em todo top_n) | ⚠ aberto | auditar `compute_frex_score`; **não reportar na dissertação** |
-| Macro distribuição [9,3,...] — Macro 2 com 9 subtópicos | 📝 documentado | Ressalva estrutural (regime mcs=8/eom); alternativa: macro_k=7 |
+| Macro distribuição [9,3,...]: Macro 2 com 9 subtópicos | 📝 documentado | Ressalva estrutural (regime mcs=8/eom); alternativa: macro_k=7 |
 | Tópicos estruturalmente mistos (T7 SP, T11 guarulhos, T22 HTML residual) | 📝 ressalva | Interpretar na análise; volume baixo, não afeta resultado principal |
 | Estabilidade Jaccard | ➖ desativada | Opcional (adicionar seed alternativo para robustez formal) |
 
